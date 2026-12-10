@@ -18,6 +18,24 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  useEffect(() => {
+    const targets = document.querySelectorAll('.page-reveal, .feature-card')
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach((target) => target.classList.add('is-visible'))
+      return
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' })
+    targets.forEach((target) => observer.observe(target))
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <main className="landing">
       <div className="ambient ambient-one" />
@@ -61,7 +79,7 @@ export default function App() {
         <div className="hero-bottomline"><span>01 / INTRODUCTION</span></div>
       </section>
 
-      <section className="content-section page-width" id="functions">
+      <section className="content-section page-width page-reveal" id="functions">
         <div className="section-heading">
           <div><div className="section-index">01 — WHAT YOU CAN DO</div><h2>Made to move<br/><span>without friction.</span></h2></div>
           <p>Semua hal penting untuk pengalaman server global, disusun dalam satu interface yang bersih.</p>
@@ -74,7 +92,7 @@ export default function App() {
         </div>
       </section>
 
-      <section className="pricing-section page-width" id="pricing">
+      <section className="pricing-section page-width page-reveal" id="pricing">
         <div className="section-heading compact">
           <div><div className="section-index">02 — ACCESS & PRICING</div><h2>Simple access.<br/><span>Clear direction.</span></h2></div>
           <p>Mulai dari akses publik. Detail paket dan harga akan ditampilkan setelah sistem akun dan server siap.</p>
@@ -85,14 +103,14 @@ export default function App() {
         </article>
       </section>
 
-      <section className="developers-section page-width" id="developers">
+      <section className="developers-section page-width page-reveal" id="developers">
         <div className="dev-card">
           <div className="dev-symbol"><Code2 size={25}/></div>
           <div className="dev-copy"><div className="section-index">03 — THE PEOPLE BEHIND IT</div><h2>Built by curious minds.</h2><p>RWBZ is a growing project by its development team. More about the people and the project will be shared here.</p></div>
         </div>
       </section>
 
-      <section className="login-section page-width" id="login">
+      <section className="login-section page-width page-reveal" id="login">
         <div className="login-panel">
           <div className="login-copy"><div className="section-index">YOUR NEXT CONNECTION STARTS HERE</div><h2>Ready to enter<br/><span>the global side?</span></h2><p>Login to RWBZ and keep your experience in one place.</p></div>
           <button className="login-wide" onClick={() => setLoginOpen(true)}><span><LogIn size={18}/> Login Here</span><ArrowUpRight size={20}/></button>
