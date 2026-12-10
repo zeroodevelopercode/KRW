@@ -278,7 +278,7 @@ export default function App() {
     return (
       <main className="dashboard-page page-transition">
         <div className="ambient ambient-one" /><div className="ambient ambient-two" />
-        <Header />
+        {Header()}
         <section className="dashboard-content page-width">
           {dashboardTab === 'home' && <>
             <div className="dashboard-eyebrow"><span className="dashboard-pulse"/> RWBZ / PERSONAL SPACE</div>
@@ -306,7 +306,7 @@ export default function App() {
     <main className="landing page-transition">
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
-      <Header />
+      {Header()}
       <section className="hero-section page-width" id="home">
         <div className="hero-copy">
           <div className="status-label">PRIVATE NETWORK EXPERIENCE</div>
