@@ -58,6 +58,8 @@ export default function App() {
     const shell = header?.querySelector('.nav-shell')
     const brand = header?.querySelector('.nav-brand')
     const orbit = header?.querySelector('.brand-orbit')
+    const navLinks = header?.querySelector('.nav-links')
+    const loginButton = header?.querySelector('.nav-login')
     if (!header || !shell) return undefined
 
     let frame = 0
@@ -70,13 +72,17 @@ export default function App() {
         const raw = clamp(window.scrollY / 104, 0, 1)
         // Smoothstep makes the morph ease in and out while following the scroll.
         const p = raw * raw * (3 - 2 * raw)
+        const compactRaw = clamp((window.scrollY - 170) / 150, 0, 1)
+        const compact = compactRaw * compactRaw * (3 - 2 * compactRaw)
         const mobile = window.innerWidth <= 760
         const outerPadding = lerp(mobile ? 19 : 32, mobile ? 10 : 16, p)
         const fullWidth = window.innerWidth - outerPadding * 2
         const targetWidth = mobile
           ? window.innerWidth - 28
           : Math.min(650, window.innerWidth - 56)
-        const width = lerp(fullWidth, targetWidth, p)
+        const pillWidth = lerp(fullWidth, targetWidth, p)
+        const compactWidth = mobile ? 126 : 138
+        const width = lerp(pillWidth, compactWidth, compact)
         const height = lerp(mobile ? 70 : 82, mobile ? 57 : 60, p)
         const radius = lerp(10, 999, p)
         const top = lerp(0, mobile ? 10 : 14, p)
@@ -89,8 +95,9 @@ export default function App() {
         shell.style.width = `${width}px`
         shell.style.maxWidth = 'none'
         shell.style.height = `${height}px`
-        shell.style.paddingLeft = `${lerp(0, mobile ? 13 : 18, p)}px`
-        shell.style.paddingRight = `${lerp(0, mobile ? 13 : 18, p)}px`
+        shell.style.justifyContent = compact > .92 ? 'center' : 'space-between'
+        shell.style.paddingLeft = `${lerp(lerp(0, mobile ? 13 : 18, p), 12, compact)}px`
+        shell.style.paddingRight = `${lerp(lerp(0, mobile ? 13 : 18, p), 12, compact)}px`
         shell.style.borderRadius = `${radius}px`
         shell.style.border = `1px solid rgba(190,220,247,${p * .19})`
         shell.style.borderBottomColor = p < .02 ? 'rgba(255,255,255,.075)' : `rgba(190,220,247,${p * .19})`
@@ -100,7 +107,18 @@ export default function App() {
         shell.style.webkitBackdropFilter = `blur(${p * 18}px)`
         shell.style.transition = 'none'
 
-        if (brand) brand.style.fontSize = `${lerp(17, 15, p)}px`
+        if (brand) {
+          brand.style.fontSize = `${lerp(17, 15, p)}px`
+          brand.style.margin = '0'
+        }
+        ;[navLinks, loginButton].forEach((item) => {
+          if (!item) return
+          item.style.opacity = String(1 - compact)
+          item.style.transform = `translateY(${compact * -5}px) scale(${1 - compact * .08})`
+          item.style.pointerEvents = compact > .85 ? 'none' : 'auto'
+          item.style.visibility = compact > .98 ? 'hidden' : 'visible'
+          item.style.transition = 'none'
+        })
         if (orbit) {
           const size = lerp(31, 27, p)
           orbit.style.width = `${size}px`
