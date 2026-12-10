@@ -8,7 +8,7 @@ const isAndroid = process.env.APP_TARGET === 'android'
 
 export default defineConfig({
   plugins: [react()],
-  base: isAndroid ? '/' : '/KRW/',
+  base: isAndroid || process.env.VERCEL ? '/' : '/KRW/',
   define: {
     __APP_VERSION__: JSON.stringify(version),
     __IS_NATIVE_BUILD__: JSON.stringify(isAndroid),
