@@ -103,3 +103,60 @@ input, textarea, select, [contenteditable="true"], .allow-copy, .copyable {
   }
   .page-reveal { opacity: 1; -webkit-transform: none; transform: none; }
 }
+
+
+/* Refined floating header morph: remove harsh sheen and clipped glass edges. */
+.site-header,
+.site-header.is-floating {
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+.nav-shell {
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-transform: translate3d(0,0,0);
+  transform: translate3d(0,0,0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transition:
+    width .72s cubic-bezier(.22,1,.36,1),
+    height .72s cubic-bezier(.22,1,.36,1),
+    padding .72s cubic-bezier(.22,1,.36,1),
+    border-radius .72s cubic-bezier(.22,1,.36,1),
+    background-color .5s ease,
+    border-color .5s ease,
+    box-shadow .65s ease;
+  -webkit-transition:
+    width .72s cubic-bezier(.22,1,.36,1),
+    height .72s cubic-bezier(.22,1,.36,1),
+    padding .72s cubic-bezier(.22,1,.36,1),
+    border-radius .72s cubic-bezier(.22,1,.36,1),
+    background-color .5s ease,
+    border-color .5s ease,
+    box-shadow .65s ease;
+}
+.is-floating .nav-shell {
+  border-radius: 999px;
+  border-color: #ffffff1c;
+  background: rgba(13, 23, 36, .96);
+  box-shadow: 0 9px 30px rgba(0,0,0,.28), 0 1px 0 rgba(255,255,255,.035) inset;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* The old sweeping white stripe caused the thick white flash during morphing. */
+.is-floating .nav-shell::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+  -webkit-animation: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-header.is-floating .nav-shell {
+    will-change: width, height, border-radius, padding, box-shadow;
+  }
+}
+@media (max-width: 760px) {
+  .is-floating .nav-shell {
+    border-radius: 999px;
+  }
+}
