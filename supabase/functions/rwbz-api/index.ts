@@ -95,6 +95,22 @@ async function registerPeer(req, user) {
   if (lookupError) return reply(503, { error: "database_unavailable" });
   if (existing) {
     if (existing.public_key !== publicKey) return reply(409, { error: "device_identity_conflict" });
+    if (existing.status === "failed") {
+      const { data: retried, error: retryError } = await admin
+        .from("rwbz_peer_requests")
+        .update({
+          status: "pending",
+          assigned_ip: null,
+          error_code: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", existing.id)
+        .eq("status", "failed")
+        .select(fields)
+        .single();
+      if (retryError) return reply(503, { error: "registration_retry_unavailable" });
+      return reply(200, { request: retried, reused: true, retried: true });
+    }
     return reply(200, { request: existing, reused: true });
   }
 
