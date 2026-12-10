@@ -433,6 +433,34 @@ export default function App() {
     </header>
   )
 
+  useEffect(() => {
+    if (!user || dashboardTab !== 'home') return
+    let cancelled = false
+    const loadIpLocation = async () => {
+      setIpLocationLoading(true)
+      setIpLocationError('')
+      try {
+        const response = await fetch('https://ipapi.co/json/')
+        if (!response.ok) throw new Error('IP location lookup unavailable')
+        const data = await response.json()
+        if (!data || data.error) throw new Error(data?.reason || 'IP location unavailable')
+        if (!cancelled) setIpLocation({
+          city: data.city || '',
+          region: data.region || '',
+          country: data.country_name || data.country || '',
+          countryCode: data.country_code || '',
+          ip: data.ip || ''
+        })
+      } catch (error) {
+        if (!cancelled) setIpLocationError('Location from IP is temporarily unavailable.')
+      } finally {
+        if (!cancelled) setIpLocationLoading(false)
+      }
+    }
+    loadIpLocation()
+    return () => { cancelled = true }
+  }, [user, dashboardTab, vpnActive])
+
   if (page === 'login' && !user) {
     return (
       <main className="auth-page page-transition">        <NativeUpdatePrompt />
@@ -462,34 +490,6 @@ export default function App() {
       </main>
     )
   }
-
-  useEffect(() => {
-    if (!user || dashboardTab !== 'home') return
-    let cancelled = false
-    const loadIpLocation = async () => {
-      setIpLocationLoading(true)
-      setIpLocationError('')
-      try {
-        const response = await fetch('https://ipapi.co/json/')
-        if (!response.ok) throw new Error('IP location lookup unavailable')
-        const data = await response.json()
-        if (!data || data.error) throw new Error(data?.reason || 'IP location unavailable')
-        if (!cancelled) setIpLocation({
-          city: data.city || '',
-          region: data.region || '',
-          country: data.country_name || data.country || '',
-          countryCode: data.country_code || '',
-          ip: data.ip || ''
-        })
-      } catch (error) {
-        if (!cancelled) setIpLocationError('Location from IP is temporarily unavailable.')
-      } finally {
-        if (!cancelled) setIpLocationLoading(false)
-      }
-    }
-    loadIpLocation()
-    return () => { cancelled = true }
-  }, [user, dashboardTab, vpnActive])
 
   if (user) {
     return (
