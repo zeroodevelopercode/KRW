@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Orbit, Globe2, ShieldCheck, Zap, ArrowUpRight, Code2, LogIn, LogOut, LoaderCircle, UserRound, Check, House, Power, Info } from 'lucide-react'
 import { supabase } from './lib/supabase'
+import { isNativeRwbz, RwbzUpdater } from './lib/nativeUpdater'
 
 const features = [
   { icon: Globe2, number: '01', title: 'Global locations', text: 'Move between public and global server locations from one simple place.' },
@@ -9,6 +10,75 @@ const features = [
 ]
 
 const cleanUrl = () => window.history.replaceState({}, '', window.location.pathname)
+
+
+function NativeUpdatePrompt() {
+  const [update, setUpdate] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [touchY, setTouchY] = useState(0)
+
+  useEffect(() => {
+    if (!isNativeRwbz) return undefined
+    let active = true
+    const check = async () => {
+      try {
+        const response = await fetch('https://zeroodevelopercode.github.io/KRW/version.json?check=' + Date.now(), { cache: 'no-store' })
+        if (!response.ok) return
+        const latest = await response.json()
+        const currentParts = String(__APP_VERSION__).split('.').map(Number)
+        const latestParts = String(latest.version || '0').split('.').map(Number)
+        const newer = latestParts.some((part, index) => {
+          const current = currentParts[index] || 0
+          if (part !== current) return part > current
+          return false
+        }) && latestParts.some((part, index) => part !== (currentParts[index] || 0))
+        if (active && newer && latest.apkUrl) setUpdate(latest)
+      } catch {
+        // Keep app usable when the update endpoint is temporarily unavailable.
+      }
+    }
+    check()
+    const interval = window.setInterval(check, 6 * 60 * 60 * 1000)
+    return () => { active = false; window.clearInterval(interval) }
+  }, [])
+
+  const install = async () => {
+    if (!update || busy) return
+    setBusy(true)
+    setMessage('')
+    try {
+      const permission = await RwbzUpdater.checkInstallPermission()
+      if (!permission.allowed) {
+        await RwbzUpdater.openInstallSettings()
+        setMessage('Izinkan RWBZ memasang aplikasi dari sumber ini, lalu kembali dan tekan Update here.')
+        setBusy(false)
+        return
+      }
+      await RwbzUpdater.downloadAndInstall({ url: update.apkUrl })
+    } catch (error) {
+      setMessage(error?.message || 'Update belum bisa dimulai. Coba lagi nanti.')
+      setBusy(false)
+    }
+  }
+
+  if (!isNativeRwbz || !update) return null
+  return (
+    <div className="native-update-layer" onTouchStart={(event) => setTouchY(event.touches[0].clientY)} onTouchEnd={(event) => {
+      if (event.changedTouches[0].clientY - touchY > 65) setUpdate(null)
+    }}>
+      <section className="native-update-sheet" role="dialog" aria-modal="false" aria-label="RWBZ update available">
+        <button className="update-sheet-handle" onClick={() => setUpdate(null)} aria-label="Hide update notice"><span/></button>
+        <div className="update-sheet-top"><span className="update-saturn-mark"><Orbit size={20}/></span><span className="update-available">UPDATE AVAILABLE</span><button className="update-dismiss" onClick={() => setUpdate(null)} aria-label="Dismiss update">×</button></div>
+        <h2>Update v{update.version} telah tersedia</h2>
+        <p>Versi terbaru RWBZ sudah siap. Click update here untuk update sekarang.</p>
+        {message && <p className="update-help" role="status">{message}</p>}
+        <button className="update-install-button" onClick={install} disabled={busy}>{busy ? <><LoaderCircle className="spin" size={17}/> Preparing update...</> : <>Update here <ArrowUpRight size={17}/></>}</button>
+        <span className="update-version-note">RWBZ • ANDROID UPDATE</span>
+      </section>
+    </div>
+  )
+}
 
 export default function App() {
   const [page, setPage] = useState(new URLSearchParams(window.location.search).get('page') === 'login' ? 'login' : 'landing')
