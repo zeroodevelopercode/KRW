@@ -367,7 +367,7 @@ export default function App() {
 
   if (page === 'login' && !user) {
     return (
-      <main className="auth-page page-transition">\n        <NativeUpdatePrompt />
+      <main className="auth-page page-transition">        <NativeUpdatePrompt />
         <div className="ambient ambient-one" />
         <div className="ambient ambient-two" />
         <button className="auth-back" onClick={closeLogin} aria-label="Back to landing">
@@ -397,7 +397,7 @@ export default function App() {
 
   if (user) {
     return (
-      <main className="dashboard-page page-transition">\n        <NativeUpdatePrompt />
+      <main className="dashboard-page page-transition">        <NativeUpdatePrompt />
         <div className="ambient ambient-one" /><div className="ambient ambient-two" />
         {Header()}
         <section className="dashboard-content page-width" style={dashboardContentMinHeight ? { minHeight: `${dashboardContentMinHeight}px` } : undefined}>
@@ -423,7 +423,7 @@ export default function App() {
   }
 
   return (
-    <main className="landing page-transition">\n      <NativeUpdatePrompt />
+    <main className="landing page-transition">      <NativeUpdatePrompt />
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
       {Header()}
