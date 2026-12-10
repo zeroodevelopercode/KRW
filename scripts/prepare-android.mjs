@@ -51,7 +51,10 @@ if (!gradle.includes('signingConfigs {')) {
     }
 
     buildTypes {`)
-  gradle = gradle.replace('        release {', '        release {\n            signingConfig signingConfigs.release')
+  const buildTypesIndex = gradle.indexOf('    buildTypes {')
+  const releaseIndex = gradle.indexOf('        release {', buildTypesIndex)
+  if (buildTypesIndex < 0 || releaseIndex < 0) throw new Error('Could not locate Android release build type.')
+  gradle = gradle.slice(0, releaseIndex) + gradle.slice(releaseIndex).replace('        release {', '        release {\n            signingConfig signingConfigs.release')
 }
 writeFileSync(gradlePath, gradle)
 console.log('Prepared RWBZ Android ' + versionName + ' (' + versionCode + ')')
