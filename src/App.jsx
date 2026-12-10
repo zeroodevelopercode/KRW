@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Orbit, Globe2, ShieldCheck, Zap, ArrowUpRight, Code2, LogIn, LogOut, LoaderCircle, UserRound, Check, House, Power, Info } from 'lucide-react'
 import { supabase } from './lib/supabase'
-import { isNativeRwbz, RwbzUpdater } from './lib/nativeUpdater'
+import { isNativeRwbz, RwbzUpdater, RwbzWireGuard } from './lib/nativeUpdater'
 import { getNativeGoogleIdToken, initializeNativeGoogleLogin } from './lib/nativeGoogleLogin'
 
 const features = [
@@ -103,6 +103,11 @@ export default function App() {
   const [dashboardTab, setDashboardTab] = useState('home')
   const [dashboardContentMinHeight, setDashboardContentMinHeight] = useState(0)
   const [infoOpen, setInfoOpen] = useState(false)
+  const [vpnIdentity, setVpnIdentity] = useState('')
+  const [vpnActive, setVpnActive] = useState(false)
+  const [vpnBusy, setVpnBusy] = useState(false)
+  const [vpnError, setVpnError] = useState('')
+  const [vpnNotice, setVpnNotice] = useState('')
 
   useEffect(() => {
     if (!isNativeRwbz) return undefined
@@ -146,6 +151,65 @@ export default function App() {
       listener.subscription.unsubscribe()
     }
   }, [])
+
+  useEffect(() => {
+    if (!isNativeRwbz || dashboardTab !== 'activate') return undefined
+    let mounted = true
+    setVpnError('')
+    Promise.all([RwbzWireGuard.getIdentity(), RwbzWireGuard.getStatus()])
+      .then(([identity, status]) => {
+        if (!mounted) return
+        setVpnIdentity(identity?.publicKey || '')
+        setVpnActive(Boolean(status?.active))
+      })
+      .catch((error) => {
+        if (mounted) setVpnError(error?.message || 'WireGuard belum siap di perangkat ini.')
+      })
+    return () => { mounted = false }
+  }, [dashboardTab])
+
+  const activateConnection = async () => {
+    if (!isNativeRwbz || vpnBusy) return
+    setVpnBusy(true)
+    setVpnError('')
+    setVpnNotice('')
+    try {
+      const result = await RwbzWireGuard.start()
+      setVpnActive(Boolean(result?.active))
+      setVpnIdentity(result?.publicKey || vpnIdentity)
+      setVpnNotice('Tunnel aktif di perangkat. Pastikan public key perangkat sudah terdaftar di server.')
+    } catch (error) {
+      setVpnError(error?.message || 'RWBZ gagal mengaktifkan koneksi.')
+    } finally {
+      setVpnBusy(false)
+    }
+  }
+
+  const deactivateConnection = async () => {
+    if (!isNativeRwbz || vpnBusy) return
+    setVpnBusy(true)
+    setVpnError('')
+    setVpnNotice('')
+    try {
+      await RwbzWireGuard.stop()
+      setVpnActive(false)
+      setVpnNotice('Koneksi RWBZ telah dinonaktifkan.')
+    } catch (error) {
+      setVpnError(error?.message || 'RWBZ gagal menonaktifkan koneksi.')
+    } finally {
+      setVpnBusy(false)
+    }
+  }
+
+  const copyVpnIdentity = async () => {
+    if (!vpnIdentity) return
+    try {
+      await navigator.clipboard.writeText(vpnIdentity)
+      setVpnNotice('Public key berhasil disalin. Key ini boleh dibagikan ke administrator server.')
+    } catch {
+      setVpnError('Tidak bisa menyalin public key. Tekan lama teks key untuk menyalinnya.')
+    }
+  }
 
   // Keep the dashboard's scrollable height stable across tab changes.
   // Without this, shorter tabs collapse the document and force scrollY back to zero,
@@ -407,9 +471,9 @@ export default function App() {
             <article className="account-panel"><div className="account-panel-top"><span className="account-avatar"><UserRound size={21}/></span><span className="account-status"><Check size={13}/> SIGNED IN</span></div><p className="section-index">GOOGLE ACCOUNT</p><h2>{user.user_metadata?.full_name || user.user_metadata?.name || 'RWBZ Member'}</h2><p className="account-email">{user.email}</p></article>
             <div className="dashboard-section-label"><span>01 / YOUR SPACE</span><span>RWBZ</span></div>
             <div className="dashboard-feature-grid"><article><Globe2 size={20}/><h3>Global locations</h3><p>Server location controls will live here.</p></article><article><Zap size={20}/><h3>Quick access</h3><p>Your account area is ready to be configured.</p></article><article><ShieldCheck size={20}/><h3>Account</h3><p>Your Google sign-in is connected.</p></article></div>
-            <p className="dashboard-disclaimer">Network connection features are not active yet.</p>
+            <p className="dashboard-disclaimer">RWBZ connection controls are available in the Activate tab.</p>
           </>}
-          {dashboardTab === 'activate' && <section className="dashboard-placeholder-view"><div className="dashboard-eyebrow"><span className="dashboard-pulse"/> RWBZ / CONNECTION</div><div className="activate-visual"><div className="activate-ring"><Power size={34}/></div></div><p className="section-index">02 / ACTIVATE</p><h1>Ready when<br/><span>the network is.</span></h1><p className="dashboard-subtitle">Activation controls are being prepared. Real VPN connection is not available yet, so this page will not claim to connect your device.</p><div className="activation-status"><span/> CONNECTION SERVICE NOT ACTIVE</div></section>}
+          {dashboardTab === 'activate' && <section className="dashboard-placeholder-view vpn-control-view"><div className="dashboard-eyebrow"><span className="dashboard-pulse"/> RWBZ / CONNECTION</div><div className={vpnActive ? 'activate-visual vpn-active' : 'activate-visual'}><div className="activate-ring"><Power size={34}/></div></div><p className="section-index">02 / PRIVATE CONNECTION</p><h1>{vpnActive ? <>Connection<br/><span>is active.</span></> : <>Your network,<br/><span>your control.</span></>}</h1><p className="dashboard-subtitle">WireGuard berjalan langsung di dalam RWBZ. Aplikasi WireGuard terpisah tidak diperlukan.</p><div className={vpnActive ? 'activation-status vpn-status-active' : 'activation-status'}><span/>{vpnActive ? 'RWBZ TUNNEL ACTIVE' : 'RWBZ TUNNEL OFF'}</div>{isNativeRwbz ? <><button className="vpn-action-button" onClick={vpnActive ? deactivateConnection : activateConnection} disabled={vpnBusy}>{vpnBusy ? <><LoaderCircle className="spin" size={17}/> PLEASE WAIT...</> : <><Power size={17}/>{vpnActive ? 'DEACTIVATE RW CONNECTION' : 'ACTIVATE RW CONNECTION'}</>}</button><div className="vpn-key-panel"><div><span className="section-index">THIS DEVICE / PUBLIC KEY</span><p>{vpnIdentity || 'Preparing secure device identity...'}</p></div><button onClick={copyVpnIdentity} disabled={!vpnIdentity}>COPY KEY</button></div><p className="vpn-setup-note">First connection requires this device's public key to be registered on the RWBZ server. Never share the private key.</p></> : <p className="vpn-setup-note">VPN control is available in the RWBZ Android app.</p>}{vpnNotice && <p className="vpn-feedback" role="status">{vpnNotice}</p>}{vpnError && <p className="vpn-feedback vpn-feedback-error" role="alert">{vpnError}</p>}</section>}
           {dashboardTab === 'profile' && <section className="dashboard-profile-view"><div className="profile-google-avatar">{(user.user_metadata?.avatar_url || user.user_metadata?.picture) ? <img src={user.user_metadata?.avatar_url || user.user_metadata?.picture} alt="Google profile" referrerPolicy="no-referrer"/> : <UserRound size={54}/>}</div><h1 className="profile-google-name">{user.user_metadata?.full_name || user.user_metadata?.name || 'RWBZ Member'}</h1><div className="profile-actions"><button className="profile-signout" onClick={signOut} disabled={authLoading}>{authLoading ? <LoaderCircle className="spin" size={16}/> : <LogOut size={16}/>} Logout</button><button className="profile-report" type="button" disabled>Report</button></div></section>}
         </section>
         <nav className="dashboard-bubble-nav" aria-label="Dashboard navigation">
@@ -417,7 +481,7 @@ export default function App() {
           <button className={dashboardTab === 'activate' ? 'dashboard-nav-item active' : 'dashboard-nav-item'} onClick={() => setDashboardTab('activate')} aria-label="Activate" title="Activate"><Power size={19}/></button>
           <button className={dashboardTab === 'profile' ? 'dashboard-nav-item active' : 'dashboard-nav-item'} onClick={() => setDashboardTab('profile')} aria-label="Profile" title="Profile"><UserRound size={19}/></button>
         </nav>
-        {infoOpen && <div className="info-overlay" onClick={() => setInfoOpen(false)}><section className="info-dialog" role="dialog" aria-modal="true" aria-labelledby="info-title" onClick={(event) => event.stopPropagation()}><button className="info-close" onClick={() => setInfoOpen(false)} aria-label="Close information">×</button><span className="info-dialog-icon"><Info size={21}/></span><p className="section-index">RWBZ / INFORMATION</p><h2 id="info-title">A little about RWBZ.</h2><p>RWBZ is a space for managing your account and, in the future, accessing public and global server locations.</p><div className="info-note"><ShieldCheck size={16}/><span>Connection and VPN services are not active yet. This dashboard currently provides account access only.</span></div><span className="info-credit">DEVELOPED BY ZELLOO</span></section></div>}
+        {infoOpen && <div className="info-overlay" onClick={() => setInfoOpen(false)}><section className="info-dialog" role="dialog" aria-modal="true" aria-labelledby="info-title" onClick={(event) => event.stopPropagation()}><button className="info-close" onClick={() => setInfoOpen(false)} aria-label="Close information">×</button><span className="info-dialog-icon"><Info size={21}/></span><p className="section-index">RWBZ / INFORMATION</p><h2 id="info-title">A little about RWBZ.</h2><p>RWBZ is a space for managing your account and, in the future, accessing public and global server locations.</p><div className="info-note"><ShieldCheck size={16}/><span>RWBZ includes an embedded WireGuard connection service. Android will ask for VPN permission the first time you activate it.</span></div><span className="info-credit">DEVELOPED BY ZELLOO</span></section></div>}
       </main>
     )
   }
