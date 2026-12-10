@@ -438,28 +438,14 @@ input, textarea, select, [contenteditable="true"], .allow-copy, .copyable {
 }
 
 
-/* Smooth page-to-page entrance without a blocking loading overlay. */
+/* Smooth page entrance. Keep the page root free of transform/filter so the fixed header stays viewport-anchored. */
 .page-transition {
-  animation: rwbz-page-enter .48s cubic-bezier(.2,.75,.25,1) both;
-  transform-origin: 50% 20%;
-  will-change: opacity, transform, filter;
+  animation: rwbz-page-enter .42s ease-out both;
 }
 @keyframes rwbz-page-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 13px, 0) scale(.992);
-    filter: blur(3px);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0);
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .page-transition {
-    animation: none !important;
-    filter: none !important;
-    transform: none !important;
-  }
+  .page-transition { animation: none !important; }
 }
