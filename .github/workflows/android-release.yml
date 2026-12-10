@@ -93,10 +93,28 @@ jobs:
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon
 
+      - name: Name APK asset
+        run: cp android/app/build/outputs/apk/release/app-release.apk RWBZ.apk
+
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
           name: RWBZ ${{ github.ref_name }}
-          files: android/app/build/outputs/apk/release/app-release.apk
+          files: RWBZ.apk
           fail_on_unmatched_files: true
           make_latest: true
+
+      - name: Build website with latest app version metadata
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: npm run build
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
