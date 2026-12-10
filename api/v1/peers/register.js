@@ -1,0 +1,5 @@
+import { proxyRwbz } from "../../_lib/rwbz-proxy.js";
+
+export default function handler(req, res) {
+  return proxyRwbz(req, res, "register");
+}
