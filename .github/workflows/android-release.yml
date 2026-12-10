@@ -49,6 +49,13 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Write release version metadata
+        env:
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          node -e "const fs=require('fs');const m={version:process.argv[1],versionCode:Number(process.env.ANDROID_VERSION_CODE),apkUrl:'https://github.com/zeroodevelopercode/KRW/releases/latest/download/RWBZ.apk'};fs.writeFileSync('public/version.json',JSON.stringify(m,null,2)+'\\n')" "$VERSION"
+
       - name: Build web bundle for Android
         env:
           APP_TARGET: android
@@ -59,13 +66,12 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Prepare updater, icon and version metadata
+      - name: Prepare updater and Saturn icon
         env:
           ANDROID_VERSION_CODE: ${{ github.run_number }}
+          ANDROID_VERSION_NAME: ${{ github.ref_name }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          export ANDROID_VERSION_NAME="$VERSION"
-          node -e "const fs=require('fs');const m={version:process.env.ANDROID_VERSION_NAME,versionCode:Number(process.env.ANDROID_VERSION_CODE),apkUrl:'https://github.com/zeroodevelopercode/KRW/releases/latest/download/RWBZ.apk'};fs.writeFileSync('public/version.json',JSON.stringify(m,null,2)+'\n')"
+          export ANDROID_VERSION_NAME="${ANDROID_VERSION_NAME#v}"
           npm run android:prepare
           npm run android:icons
 
