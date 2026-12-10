@@ -3,8 +3,10 @@ import { join } from 'node:path'
 
 const root = process.cwd()
 const packageInfo = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+const versionName = process.env.ANDROID_VERSION_NAME || packageInfo.version
 const versionCode = Number(process.env.ANDROID_VERSION_CODE || 1)
-const versionName = packageInfo.version
+if (!Number.isInteger(versionCode) || versionCode < 1) throw new Error('ANDROID_VERSION_CODE must be a positive integer.')
+
 const appDir = join(root, 'android/app')
 const javaDir = join(appDir, 'src/main/java/com/rwbz/app')
 const xmlDir = join(appDir, 'src/main/res/xml')
@@ -17,7 +19,7 @@ copyFileSync(join(root, 'native/android/file_paths.xml'), join(xmlDir, 'rwbz_fil
 const manifestPath = join(appDir, 'src/main/AndroidManifest.xml')
 let manifest = readFileSync(manifestPath, 'utf8')
 if (!manifest.includes('android.permission.REQUEST_INSTALL_PACKAGES')) {
-  manifest = manifest.replace('<application', '  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n\n    <application')
+  manifest = manifest.replace('<application', '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n\n    <application')
 }
 if (!manifest.includes('com.rwbz.app.fileprovider')) {
   manifest = manifest.replace('</application>', `
