@@ -733,3 +733,19 @@ input, textarea, select, [contenteditable="true"], .allow-copy, .copyable {
   .vpn-control-view .vpn-key-panel{align-items:flex-start;flex-direction:row}
   .vpn-control-view .vpn-key-panel button{width:auto;min-height:36px}
 }
+
+
+/* Public IP location card */
+.where-ip-card{
+  margin:0 0 24px;
+  padding:19px 20px;
+  border:1px solid rgba(190,220,247,.15);
+  border-radius:16px;
+  background:linear-gradient(120deg,rgba(139,200,247,.075),rgba(255,255,255,.025));
+}
+.where-ip-top{display:flex;align-items:center;gap:10px}
+.where-ip-icon{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(139,200,247,.2);border-radius:10px;color:#c9e5fb;background:rgba(139,200,247,.08)}
+.where-ip-label{color:#dceaf7;font-size:10px;font-weight:800;letter-spacing:1.3px}
+.where-ip-source{margin-left:auto;color:#8297ab;font-size:8px;font-weight:700;letter-spacing:1px}
+.where-ip-place{margin-top:17px;color:#f1f6fb;font-size:clamp(19px,3vw,25px);font-weight:650;letter-spacing:-.5px}
+.where-ip-meta{margin-top:6px;color:#8fa4b8;font-size:10px;line-height:1.6;overflow-wrap:anywhere}
