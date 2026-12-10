@@ -231,7 +231,7 @@ export default function App() {
           <span>RW<span className="brand-muted">BZ</span></span>
         </a>
         {user ? (
-          <div className="dashboard-header-actions">
+          <div className="nav-login dashboard-header-actions">
             <button className="header-icon-button" onClick={() => setInfoOpen(true)} aria-label="Information" title="Information"><Info size={17}/></button>
             <button className="header-icon-button logout-icon-button" onClick={signOut} disabled={authLoading} aria-label="Logout" title="Logout">
               {authLoading ? <LoaderCircle className="spin" size={16}/> : <LogOut size={16}/>}
@@ -292,9 +292,9 @@ export default function App() {
           {dashboardTab === 'profile' && <section className="dashboard-profile-view"><div className="dashboard-eyebrow"><span className="dashboard-pulse"/> RWBZ / PROFILE</div><div className="profile-heading"><span className="account-avatar"><UserRound size={25}/></span><div><p className="section-index">03 / YOUR PROFILE</p><h1>Your account<span>.</span></h1></div></div><article className="account-panel profile-account-panel"><div className="account-panel-top"><span className="account-status"><Check size={13}/> GOOGLE CONNECTED</span></div><p className="section-index">DISPLAY NAME</p><h2>{user.user_metadata?.full_name || user.user_metadata?.name || 'RWBZ Member'}</h2><p className="section-index profile-email-label">EMAIL ADDRESS</p><p className="account-email">{user.email}</p></article><button className="profile-signout" onClick={signOut} disabled={authLoading}>{authLoading ? <LoaderCircle className="spin" size={16}/> : <LogOut size={16}/>} Sign out</button></section>}
         </section>
         <nav className="dashboard-bubble-nav" aria-label="Dashboard navigation">
-          <button className={dashboardTab === 'home' ? 'dashboard-nav-item active' : 'dashboard-nav-item'} onClick={() => setDashboardTab('home')} aria-label="Home"><House size={19}/><span>Home</span></button>
-          <button className={dashboardTab === 'activate' ? 'dashboard-nav-item dashboard-nav-activate active' : 'dashboard-nav-item dashboard-nav-activate'} onClick={() => setDashboardTab('activate')} aria-label="Activate"><span className="activate-nav-icon"><Power size={21}/></span><span>Activate</span></button>
-          <button className={dashboardTab === 'profile' ? 'dashboard-nav-item active' : 'dashboard-nav-item'} onClick={() => setDashboardTab('profile')} aria-label="Profile"><UserRound size={19}/><span>Profile</span></button>
+          <button className={dashboardTab === 'home' ? 'dashboard-nav-item active' : 'dashboard-nav-item'} onClick={() => setDashboardTab('home')} aria-label="Home" title="Home"><House size={19}/></button>
+          <button className={dashboardTab === 'activate' ? 'dashboard-nav-item active' : 'dashboard-nav-item'} onClick={() => setDashboardTab('activate')} aria-label="Activate" title="Activate"><Power size={19}/></button>
+          <button className={dashboardTab === 'profile' ? 'dashboard-nav-item active' : 'dashboard-nav-item'} onClick={() => setDashboardTab('profile')} aria-label="Profile" title="Profile"><UserRound size={19}/></button>
         </nav>
         {infoOpen && <div className="info-overlay" onClick={() => setInfoOpen(false)}><section className="info-dialog" role="dialog" aria-modal="true" aria-labelledby="info-title" onClick={(event) => event.stopPropagation()}><button className="info-close" onClick={() => setInfoOpen(false)} aria-label="Close information">×</button><span className="info-dialog-icon"><Info size={21}/></span><p className="section-index">RWBZ / INFORMATION</p><h2 id="info-title">A little about RWBZ.</h2><p>RWBZ is a space for managing your account and, in the future, accessing public and global server locations.</p><div className="info-note"><ShieldCheck size={16}/><span>Connection and VPN services are not active yet. This dashboard currently provides account access only.</span></div><span className="info-credit">DEVELOPED BY ZELLOO</span></section></div>}
         <footer className="site-footer page-width"><a className="footer-brand" href="#home"><span className="brand-orbit"><Orbit size={15}/></span> RWBZ</a><span>Developed by ZELLOO</span><span>PERSONAL SPACE</span></footer>
