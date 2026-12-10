@@ -82,12 +82,18 @@ public class RwbzWireGuardPlugin extends Plugin {
 
     @PluginMethod
     public void start(PluginCall call) {
+        // Fail closed until the authenticated provisioning service has registered
+        // this device's public key and assigned its unique tunnel address.
+        call.reject("Perangkat belum terdaftar di server RWBZ. Tunnel tidak diaktifkan agar koneksi internet tidak terputus.");
+        return;
+        /*
         Intent permissionIntent = VpnService.prepare(getContext());
         if (permissionIntent != null) {
             startActivityForResult(call, permissionIntent, "vpnPermissionResult");
             return;
         }
         activate(call);
+        */
     }
 
     @ActivityCallback
