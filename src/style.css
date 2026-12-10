@@ -270,3 +270,37 @@ input, textarea, select, [contenteditable="true"], .allow-copy, .copyable {
 @media (prefers-reduced-motion: reduce) {
   .site-header, .nav-shell { transition: none !important; -webkit-transition: none !important; }
 }
+
+
+/* Google OAuth account modal */
+.google-action { gap: 12px; }
+.google-mark {
+  width: 21px;
+  height: 21px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #4285f4;
+  font: 700 14px Arial, sans-serif;
+}
+.account-email {
+  overflow-wrap: anywhere;
+  padding: 12px 14px;
+  border: 1px solid #ffffff1c;
+  border-radius: 9px;
+  background: #ffffff08;
+}
+.modal-action:disabled,
+.modal-close:disabled { opacity: .65; cursor: wait; }
+.spin { animation: rwbz-spin .9s linear infinite; }
+@keyframes rwbz-spin { to { transform: rotate(360deg); } }
+.auth-error {
+  margin-top: 14px !important;
+  padding: 11px 12px;
+  border: 1px solid #ff85854a;
+  border-radius: 8px;
+  background: #ff555510;
+  color: #ffaaaa !important;
+  overflow-wrap: anywhere;
+}
