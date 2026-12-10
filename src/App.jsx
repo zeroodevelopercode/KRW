@@ -16,6 +16,7 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(false)
   const [authError, setAuthError] = useState('')
   const [dashboardTab, setDashboardTab] = useState('home')
+  const [dashboardContentMinHeight, setDashboardContentMinHeight] = useState(0)
   const [infoOpen, setInfoOpen] = useState(false)
 
   useEffect(() => {
@@ -52,6 +53,20 @@ export default function App() {
       listener.subscription.unsubscribe()
     }
   }, [])
+
+  // Keep the dashboard's scrollable height stable across tab changes.
+  // Without this, shorter tabs collapse the document and force scrollY back to zero,
+  // which makes the floating header jump to its initial position.
+  useEffect(() => {
+    if (!user || dashboardTab !== 'home') return undefined
+    const frame = requestAnimationFrame(() => {
+      const content = document.querySelector('.dashboard-content')
+      if (!content) return
+      const height = Math.max(content.scrollHeight, content.getBoundingClientRect().height)
+      setDashboardContentMinHeight((current) => Math.max(current, height))
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [dashboardTab, user])
 
   useEffect(() => {
     if (page !== 'landing' && page !== 'dashboard') return undefined
@@ -279,7 +294,7 @@ export default function App() {
       <main className="dashboard-page page-transition">
         <div className="ambient ambient-one" /><div className="ambient ambient-two" />
         {Header()}
-        <section className="dashboard-content page-width">
+        <section className="dashboard-content page-width" style={dashboardContentMinHeight ? { minHeight: `${dashboardContentMinHeight}px` } : undefined}>
           {dashboardTab === 'home' && <>
             <div className="dashboard-eyebrow"><span className="dashboard-pulse"/> RWBZ / PERSONAL SPACE</div>
             <div className="dashboard-welcome"><div><p className="section-index">ACCOUNT OVERVIEW</p><h1>Welcome back<span>.</span></h1><p className="dashboard-subtitle">Your RWBZ space is ready.</p></div><div className="dashboard-orbit"><div className="planet-ring"/><div className="planet-core"><Orbit size={38}/></div></div></div>
