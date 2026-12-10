@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.VpnService;
 import android.os.Build;
+import android.provider.Settings;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.util.Base64;
@@ -44,6 +45,9 @@ public class RwbzWireGuardPlugin extends Plugin {
     private static final String TUNNEL_NAME = "rwbz";
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private GoBackend backend;
+    private String pendingAssignedIp;
+    private String pendingServerPublicKey;
+    private String pendingServerEndpoint;
     private final Tunnel tunnel = new Tunnel() {
         @Override public String getName() { return TUNNEL_NAME; }
         @Override public void onStateChange(State state) { }
@@ -70,6 +74,19 @@ public class RwbzWireGuardPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void getDeviceInfo(PluginCall call) {
+        String androidId = Settings.Secure.getString(getContext().getContentResolver(), Settings.Secure.ANDROID_ID);
+        if (androidId == null || androidId.length() < 8) {
+            call.reject("Could not identify this Android device.");
+            return;
+        }
+        JSObject result = new JSObject();
+        result.put("deviceId", "android:" + androidId);
+        result.put("deviceName", Build.MANUFACTURER + " " + Build.MODEL);
+        call.resolve(result);
+    }
+
+    @PluginMethod
     public void getStatus(PluginCall call) {
         try {
             JSObject result = new JSObject();
@@ -82,18 +99,40 @@ public class RwbzWireGuardPlugin extends Plugin {
 
     @PluginMethod
     public void start(PluginCall call) {
-        // Fail closed until the authenticated provisioning service has registered
-        // this device's public key and assigned its unique tunnel address.
-        call.reject("Perangkat belum terdaftar di server RWBZ. Tunnel tidak diaktifkan agar koneksi internet tidak terputus.");
-        return;
-        /*
+        JSObject config = call.getObject("config");
+        String assignedIp = config == null ? null : config.optString("assignedIp", "");
+        String serverPublicKey = config == null ? null : config.optString("serverPublicKey", "");
+        String serverEndpoint = config == null ? null : config.optString("serverEndpoint", "");
+        if (!validAssignedIp(assignedIp) || !serverPublicKey.matches("^[A-Za-z0-9+/]{43}=$")
+                || !serverEndpoint.matches("^[A-Za-z0-9.-]+:\\d{1,5}$")) {
+            call.reject("Konfigurasi server RWBZ belum valid atau perangkat belum terdaftar.");
+            return;
+        }
+        int port;
+        try {
+            port = Integer.parseInt(serverEndpoint.substring(serverEndpoint.lastIndexOf(':') + 1));
+        } catch (Exception error) {
+            call.reject("Endpoint server RWBZ tidak valid.");
+            return;
+        }
+        if (port < 1 || port > 65535) {
+            call.reject("Port server RWBZ tidak valid.");
+            return;
+        }
+        pendingAssignedIp = assignedIp;
+        pendingServerPublicKey = serverPublicKey;
+        pendingServerEndpoint = serverEndpoint;
         Intent permissionIntent = VpnService.prepare(getContext());
         if (permissionIntent != null) {
             startActivityForResult(call, permissionIntent, "vpnPermissionResult");
             return;
         }
         activate(call);
-        */
+    }
+
+    private boolean validAssignedIp(String value) {
+        if (value == null || !value.matches("^10\\.66\\.0\\.(?:[3-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9])$")) return false;
+        return true;
     }
 
     @ActivityCallback
@@ -110,14 +149,17 @@ public class RwbzWireGuardPlugin extends Plugin {
         executor.execute(() -> {
             try {
                 KeyPair pair = loadOrCreateKeyPair();
+                if (!validAssignedIp(pendingAssignedIp) || pendingServerPublicKey == null || pendingServerEndpoint == null) {
+                    throw new IllegalStateException("Server provisioning data is missing.");
+                }
                 String configText = "[Interface]\n"
                     + "PrivateKey = " + pair.getPrivateKey().toBase64() + "\n"
-                    + "Address = 10.66.0.3/32\n"
+                    + "Address = " + pendingAssignedIp + "/32\n"
                     + "DNS = 1.1.1.1\n"
                     + "MTU = 1420\n\n"
                     + "[Peer]\n"
-                    + "PublicKey = " + SERVER_PUBLIC_KEY + "\n"
-                    + "Endpoint = " + ENDPOINT + "\n"
+                    + "PublicKey = " + pendingServerPublicKey + "\n"
+                    + "Endpoint = " + pendingServerEndpoint + "\n"
                     + "AllowedIPs = 0.0.0.0/0\n"
                     + "PersistentKeepalive = 25\n";
                 Config config = Config.parse(new ByteArrayInputStream(configText.getBytes(StandardCharsets.UTF_8)));
