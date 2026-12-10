@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Orbit, Globe2, ShieldCheck, Zap, ArrowUpRight, Code2, X, Check, LogIn } from 'lucide-react'
+import { Orbit, Globe2, ShieldCheck, Zap, ArrowUpRight, Code2, X, Check, LogIn, LogOut, LoaderCircle } from 'lucide-react'
+import { supabase } from './lib/supabase'
 
 const features = [
   { icon: Globe2, number: '01', title: 'Global locations', text: 'Move between public and global server locations from one simple place.' },
@@ -10,6 +11,25 @@ const features = [
 export default function App() {
   const [scrolled, setScrolled] = useState(false)
   const [loginOpen, setLoginOpen] = useState(false)
+  const [user, setUser] = useState(null)
+  const [authLoading, setAuthLoading] = useState(false)
+  const [authError, setAuthError] = useState('')
+
+  useEffect(() => {
+    if (!supabase) return undefined
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (error) setAuthError(error.message)
+      setUser(data?.session?.user ?? null)
+    })
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+      setAuthError('')
+    })
+
+    return () => listener.subscription.unsubscribe()
+  }, [])
 
   useEffect(() => {
     const onScroll = () => setScrolled((current) => current ? window.scrollY > 18 : window.scrollY > 48)
@@ -36,6 +56,41 @@ export default function App() {
     return () => observer.disconnect()
   }, [])
 
+  const openAccount = () => {
+    setAuthError('')
+    setLoginOpen(true)
+  }
+
+  const signInWithGoogle = async () => {
+    if (!supabase) {
+      setAuthError('Supabase belum terhubung. Periksa Repository Variables di GitHub Actions.')
+      return
+    }
+    setAuthLoading(true)
+    setAuthError('')
+    const redirectTo = window.location.origin + window.location.pathname
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo,
+        queryParams: { prompt: 'select_account' },
+      },
+    })
+    if (error) {
+      setAuthError(error.message)
+      setAuthLoading(false)
+    }
+  }
+
+  const signOut = async () => {
+    if (!supabase) return
+    setAuthLoading(true)
+    const { error } = await supabase.auth.signOut()
+    if (error) setAuthError(error.message)
+    else setLoginOpen(false)
+    setAuthLoading(false)
+  }
+
   return (
     <main className="landing">
       <div className="ambient ambient-one" />
@@ -52,7 +107,7 @@ export default function App() {
             <a href="#pricing">Pricing</a>
             <a href="#developers">Developers</a>
           </div>
-          <button className="nav-login" onClick={() => setLoginOpen(true)}>Login <ArrowUpRight size={14}/></button>
+          <button className="nav-login" onClick={openAccount}>{user ? 'Account' : 'Login'} <ArrowUpRight size={14}/></button>
         </nav>
       </header>
 
@@ -113,20 +168,30 @@ export default function App() {
       <section className="login-section page-width page-reveal" id="login">
         <div className="login-panel">
           <div className="login-copy"><div className="section-index">YOUR NEXT CONNECTION STARTS HERE</div><h2>Ready to enter<br/><span>the global side?</span></h2><p>Login to RWBZ and keep your experience in one place.</p></div>
-          <button className="login-wide" onClick={() => setLoginOpen(true)}><span><LogIn size={18}/> Login Here</span><ArrowUpRight size={20}/></button>
+          <button className="login-wide" onClick={openAccount}><span><LogIn size={18}/> {user ? 'Open Account' : 'Login Here'}</span><ArrowUpRight size={20}/></button>
         </div>
       </section>
 
       <footer className="site-footer page-width"><a className="footer-brand" href="#home"><span className="brand-orbit"><Orbit size={15}/></span> RWBZ</a><span>Developed by ZELLOO</span><a href="#home">BACK TO TOP ↑</a></footer>
 
-      {loginOpen && <div className="modal-backdrop" role="presentation" onClick={() => setLoginOpen(false)}>
+      {loginOpen && <div className="modal-backdrop" role="presentation" onClick={() => !authLoading && setLoginOpen(false)}>
         <section className="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title" onClick={e => e.stopPropagation()}>
-          <button className="modal-close" aria-label="Close" onClick={() => setLoginOpen(false)}><X size={19}/></button>
+          <button className="modal-close" aria-label="Close" disabled={authLoading} onClick={() => setLoginOpen(false)}><X size={19}/></button>
           <span className="modal-icon"><Orbit size={23}/></span>
           <div className="section-index">RWBZ ACCOUNT</div>
-          <h2 id="login-title">Login is coming.</h2>
-          <p>Google sign-in will be connected with Supabase in the next stage. This button is a preview and does not sign you in yet.</p>
-          <button className="modal-action" onClick={() => setLoginOpen(false)}>Got it <Check size={16}/></button>
+          {user ? <>
+            <h2 id="login-title">You're signed in.</h2>
+            <p className="account-email">{user.email}</p>
+            <button className="modal-action" disabled={authLoading} onClick={signOut}>{authLoading ? <LoaderCircle className="spin" size={16}/> : <LogOut size={16}/>} Sign out</button>
+          </> : <>
+            <h2 id="login-title">Welcome to RWBZ.</h2>
+            <p>Continue securely with your Google account.</p>
+            <button className="modal-action google-action" disabled={authLoading} onClick={signInWithGoogle}>
+              {authLoading ? <LoaderCircle className="spin" size={17}/> : <span className="google-mark">G</span>}
+              Continue with Google
+            </button>
+          </>}
+          {authError && <p className="auth-error" role="alert">{authError}</p>}
         </section>
       </div>}
     </main>
