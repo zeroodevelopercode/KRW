@@ -106,8 +106,8 @@ jobs:
           {
             echo "### Google Android OAuth configuration"
             echo
-            echo "- Android package: `com.rwbz.app`"
-            echo "- Release signing SHA-1: `$FINGERPRINT`"
+            printf '%s\n' '- Android package: `com.rwbz.app`'
+            printf '%s\n' "- Release signing SHA-1: `$FINGERPRINT`"
             echo
             echo "Use this package name and SHA-1 when registering the Android OAuth client in Google Cloud. Keep the Web Client ID as the plugin's webClientId."
           } >> "$GITHUB_STEP_SUMMARY"
