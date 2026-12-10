@@ -16,6 +16,7 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
   @Override
   public void onCreate(Bundle savedInstanceState) {
     registerPlugin(RwbzUpdaterPlugin.class);
+    registerPlugin(RwbzWireGuardPlugin.class);
     super.onCreate(savedInstanceState);
   }
 
