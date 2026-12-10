@@ -14,12 +14,25 @@ mkdirSync(javaDir, { recursive: true })
 mkdirSync(xmlDir, { recursive: true })
 copyFileSync(join(root, 'native/android/MainActivity.java'), join(javaDir, 'MainActivity.java'))
 copyFileSync(join(root, 'native/android/RwbzUpdaterPlugin.java'), join(javaDir, 'RwbzUpdaterPlugin.java'))
+copyFileSync(join(root, 'native/android/RwbzWireGuardPlugin.java'), join(javaDir, 'RwbzWireGuardPlugin.java'))
 copyFileSync(join(root, 'native/android/file_paths.xml'), join(xmlDir, 'rwbz_file_paths.xml'))
 
 const manifestPath = join(appDir, 'src/main/AndroidManifest.xml')
 let manifest = readFileSync(manifestPath, 'utf8')
 if (!manifest.includes('android.permission.REQUEST_INSTALL_PACKAGES')) {
   manifest = manifest.replace('<application', '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n\n    <application')
+}
+if (!manifest.includes('com.wireguard.android.backend.GoBackend$VpnService')) {
+  manifest = manifest.replace('</application>', `
+        <service
+            android:name="com.wireguard.android.backend.GoBackend$VpnService"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+    </application>`)
 }
 if (!manifest.includes('com.rwbz.app.fileprovider')) {
   manifest = manifest.replace('</application>', `
@@ -74,6 +87,23 @@ if (!gradle.includes('signingConfigs {')) {
   gradle = gradle.slice(0, releaseIndex) + gradle.slice(releaseIndex).replace('        release {', '        release {\n            signingConfig signingConfigs.release')
 }
 writeFileSync(gradlePath, gradle)
+
+if (!gradle.includes('com.wireguard.android:tunnel:')) {
+  gradle += `
+android {
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        coreLibraryDesugaringEnabled true
+    }
+}
+
+dependencies {
+    implementation 'com.wireguard.android:tunnel:1.0.20260102'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
+}
+`
+}
 
 // The native Google sign-in plugin uses AndroidX Browser 1.9.0.
 // Browser 1.9.0 requires AGP 8.9.1+ and compileSdk 36.
