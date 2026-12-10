@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Orbit, Globe2, ShieldCheck, Zap, ArrowUpRight, Code2, LogIn, LogOut, LoaderCircle, UserRound, Check, House, Power, Info } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import { isNativeRwbz, RwbzUpdater } from './lib/nativeUpdater'
+import { getNativeGoogleIdToken, initializeNativeGoogleLogin } from './lib/nativeGoogleLogin'
 
 const features = [
   { icon: Globe2, number: '01', title: 'Global locations', text: 'Move between public and global server locations from one simple place.' },
@@ -92,6 +93,14 @@ export default function App() {
   const [dashboardTab, setDashboardTab] = useState('home')
   const [dashboardContentMinHeight, setDashboardContentMinHeight] = useState(0)
   const [infoOpen, setInfoOpen] = useState(false)
+
+  useEffect(() => {
+    if (!isNativeRwbz) return undefined
+    initializeNativeGoogleLogin().catch((error) => {
+      console.warn('Native Google sign-in initialization failed:', error)
+    })
+    return undefined
+  }, [])
 
   useEffect(() => {
     if (!supabase) return undefined
@@ -284,16 +293,29 @@ export default function App() {
     }
     setAuthLoading(true)
     setAuthError('')
-    const redirectTo = window.location.origin + window.location.pathname
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo,
-        queryParams: { prompt: 'select_account' },
-      },
-    })
-    if (error) {
-      setAuthError(error.message)
+    try {
+      if (isNativeRwbz) {
+        const idToken = await getNativeGoogleIdToken()
+        const { error } = await supabase.auth.signInWithIdToken({
+          provider: 'google',
+          token: idToken,
+        })
+        if (error) throw error
+        setAuthLoading(false)
+        return
+      }
+
+      const redirectTo = window.location.origin + window.location.pathname
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo,
+          queryParams: { prompt: 'select_account' },
+        },
+      })
+      if (error) throw error
+    } catch (error) {
+      setAuthError(error?.message || 'Google sign-in gagal. Coba lagi.')
       setAuthLoading(false)
     }
   }
