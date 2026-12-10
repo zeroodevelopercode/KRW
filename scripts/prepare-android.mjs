@@ -103,6 +103,7 @@ dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
 }
 `
+  writeFileSync(gradlePath, gradle)
 }
 
 // The native Google sign-in plugin uses AndroidX Browser 1.9.0.
