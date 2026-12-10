@@ -108,8 +108,16 @@ export default function App() {
         shell.style.transition = 'none'
 
         if (brand) {
+          const isCompact = compact > .92
           brand.style.fontSize = `${lerp(17, 15, p)}px`
           brand.style.margin = '0'
+          brand.style.position = isCompact ? 'absolute' : 'relative'
+          brand.style.left = isCompact ? '50%' : 'auto'
+          brand.style.top = isCompact ? '50%' : 'auto'
+          brand.style.transform = isCompact ? 'translate(-50%, -50%)' : 'none'
+          brand.style.flexShrink = '0'
+          brand.style.whiteSpace = 'nowrap'
+          brand.style.gap = '8px'
         }
         ;[navLinks, loginButton].forEach((item) => {
           if (!item) return
