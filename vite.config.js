@@ -3,11 +3,13 @@ import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
 
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+const isAndroid = process.env.APP_TARGET === 'android'
 
 export default defineConfig({
   plugins: [react()],
-  base: '/KRW/',
+  base: isAndroid ? '/' : '/KRW/',
   define: {
     __APP_VERSION__: JSON.stringify(version),
+    __IS_NATIVE_BUILD__: JSON.stringify(isAndroid),
   },
 })
