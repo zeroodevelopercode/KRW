@@ -22,18 +22,8 @@ let manifest = readFileSync(manifestPath, 'utf8')
 if (!manifest.includes('android.permission.REQUEST_INSTALL_PACKAGES')) {
   manifest = manifest.replace('<application', '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n\n    <application')
 }
-if (!manifest.includes('com.wireguard.android.backend.GoBackend$VpnService')) {
-  manifest = manifest.replace('</application>', `
-        <service
-            android:name="com.wireguard.android.backend.GoBackend$VpnService"
-            android:permission="android.permission.BIND_VPN_SERVICE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.net.VpnService" />
-            </intent-filter>
-        </service>
-    </application>`)
-}
+// WireGuard's tunnel dependency contributes its own GoBackend.VpnService
+// declaration. Do not add a second declaration here: manifest merging would conflict.
 if (!manifest.includes('com.rwbz.app.fileprovider')) {
   manifest = manifest.replace('</application>', `
         <provider
@@ -116,6 +106,10 @@ if (!/compileSdkVersion\s*=\s*\d+/.test(variablesGradle)) {
   throw new Error('Could not locate compileSdkVersion in android/variables.gradle')
 }
 variablesGradle = variablesGradle.replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 36')
+if (!/minSdkVersion\s*=\s*\d+/.test(variablesGradle)) {
+  throw new Error('Could not locate minSdkVersion in android/variables.gradle')
+}
+variablesGradle = variablesGradle.replace(/minSdkVersion\s*=\s*\d+/, 'minSdkVersion = 24')
 writeFileSync(variablesPath, variablesGradle)
 
 const rootExtPath = join(root, 'android/build.gradle')
