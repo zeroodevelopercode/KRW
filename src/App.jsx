@@ -109,6 +109,9 @@ export default function App() {
   const [vpnError, setVpnError] = useState('')
   const [vpnNotice, setVpnNotice] = useState('')
   const [vpnKeyOpen, setVpnKeyOpen] = useState(false)
+  const [ipLocation, setIpLocation] = useState(null)
+  const [ipLocationLoading, setIpLocationLoading] = useState(false)
+  const [ipLocationError, setIpLocationError] = useState('')
 
   useEffect(() => {
     if (!isNativeRwbz) return undefined
@@ -460,6 +463,34 @@ export default function App() {
     )
   }
 
+  useEffect(() => {
+    if (!user || dashboardTab !== 'home') return
+    let cancelled = false
+    const loadIpLocation = async () => {
+      setIpLocationLoading(true)
+      setIpLocationError('')
+      try {
+        const response = await fetch('https://ipapi.co/json/')
+        if (!response.ok) throw new Error('IP location lookup unavailable')
+        const data = await response.json()
+        if (!data || data.error) throw new Error(data?.reason || 'IP location unavailable')
+        if (!cancelled) setIpLocation({
+          city: data.city || '',
+          region: data.region || '',
+          country: data.country_name || data.country || '',
+          countryCode: data.country_code || '',
+          ip: data.ip || ''
+        })
+      } catch (error) {
+        if (!cancelled) setIpLocationError('Location from IP is temporarily unavailable.')
+      } finally {
+        if (!cancelled) setIpLocationLoading(false)
+      }
+    }
+    loadIpLocation()
+    return () => { cancelled = true }
+  }, [user, dashboardTab, vpnActive])
+
   if (user) {
     return (
       <main className="dashboard-page page-transition">        <NativeUpdatePrompt />
@@ -469,6 +500,7 @@ export default function App() {
           {dashboardTab === 'home' && <>
             <div className="dashboard-eyebrow"><span className="dashboard-pulse"/> RWBZ / PERSONAL SPACE</div>
             <div className="dashboard-welcome"><div><p className="section-index">ACCOUNT OVERVIEW</p><h1>Welcome back<span>.</span></h1><p className="dashboard-subtitle">Your RWBZ space is ready.</p></div><div className="dashboard-orbit"><div className="planet-ring"/><div className="planet-core"><Orbit size={38}/></div></div></div>
+            <article className="where-ip-card"><div className="where-ip-top"><span className="where-ip-icon"><Globe2 size={18}/></span><span className="where-ip-label">WHERE I AM</span><span className="where-ip-source">IP LOCATION</span></div><div className="where-ip-place">{ipLocationLoading ? 'Locating…' : ipLocation ? [ipLocation.city, ipLocation.country].filter(Boolean).join(', ') || ipLocation.countryCode : 'Location unavailable'}</div><div className="where-ip-meta">{ipLocationLoading ? 'Checking public IP address' : ipLocationError || (ipLocation?.ip ? 'Public IP · ' + ipLocation.ip : 'Based on your current public IP')}</div></article>
             <article className="account-panel"><div className="account-panel-top"><span className="account-avatar"><UserRound size={21}/></span><span className="account-status"><Check size={13}/> SIGNED IN</span></div><p className="section-index">GOOGLE ACCOUNT</p><h2>{user.user_metadata?.full_name || user.user_metadata?.name || 'RWBZ Member'}</h2><p className="account-email">{user.email}</p></article>
             <div className="dashboard-section-label"><span>01 / YOUR SPACE</span><span>RWBZ</span></div>
             <div className="dashboard-feature-grid"><article><Globe2 size={20}/><h3>Global locations</h3><p>Server location controls will live here.</p></article><article><Zap size={20}/><h3>Quick access</h3><p>Your account area is ready to be configured.</p></article><article><ShieldCheck size={20}/><h3>Account</h3><p>Your Google sign-in is connected.</p></article></div>
