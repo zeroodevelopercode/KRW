@@ -131,7 +131,7 @@ public class RwbzWireGuardPlugin extends Plugin {
     }
 
     private boolean validAssignedIp(String value) {
-        if (value == null || !value.matches("^10\\.66\\.0\\.(?:[3-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9])$")) return false;
+        if (value == null || !value.matches("^10\\.66\\.0\\.(?:[3-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-4])$")) return false;
         return true;
     }
 
