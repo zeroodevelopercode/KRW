@@ -1,5 +1,7 @@
 import { supabase } from "./supabase";
 
+const RWBZ_API_BASE = "https://krw-rwbz.vercel.app";
+
 async function request(path, options = {}) {
   if (!supabase) throw new Error("Supabase belum dikonfigurasi.");
 
@@ -8,7 +10,7 @@ async function request(path, options = {}) {
   const accessToken = data.session?.access_token;
   if (!accessToken) throw new Error("Sesi login tidak ditemukan.");
 
-  const response = await fetch(path, {
+  const response = await fetch(`${RWBZ_API_BASE}${path}`, {
     ...options,
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -18,6 +20,10 @@ async function request(path, options = {}) {
     cache: "no-store",
   });
 
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    throw new Error("Server RWBZ mengirim respons yang tidak valid. Periksa koneksi API.");
+  }
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
     const error = new Error(payload.error || "Permintaan RWBZ gagal.");
