@@ -1,4 +1,4 @@
-import { proxyRwbz } from "../../_lib/rwbz-proxy.js";
+import { proxyRwbz } from "../../../server/vercel/rwbz-proxy.js";
 
 export default function handler(req, res) {
   return proxyRwbz(req, res, "agent-claim");

@@ -39,23 +39,14 @@ export async function proxyRwbz(req, res, action) {
   let body;
   if (req.method !== "GET" && req.method !== "HEAD") {
     body = req.body;
-    if (typeof body === "string") {
-      // Preserve a caller-provided JSON body.
-    } else if (body !== undefined) {
-      body = JSON.stringify(body);
-    }
+    if (typeof body !== "string" && body !== undefined) body = JSON.stringify(body);
   }
 
   try {
-    const upstream = await fetch(target, {
-      method: req.method,
-      headers,
-      body,
-    });
-    const contentType = upstream.headers.get("content-type") || "application/json";
+    const upstream = await fetch(target, { method: req.method, headers, body });
     const payload = await upstream.text();
     res.status(upstream.status);
-    res.setHeader("Content-Type", contentType);
+    res.setHeader("Content-Type", upstream.headers.get("content-type") || "application/json");
     return res.send(payload);
   } catch {
     return res.status(502).json({ error: "upstream_unavailable" });
