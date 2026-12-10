@@ -34,20 +34,22 @@ if (!manifest.includes('com.rwbz.app.fileprovider')) {
         </provider>
     </application>`)
 }
-// Explicitly bind the launcher activity to the generated RWBZ icon resources.
-manifest = manifest.replace(/<application\\b([^>]*)>/, (_match, attributes) => {
-  const setAttribute = (source, name, value) => {
-    const pattern = new RegExp('\\\\s' + name + '="[^"]*"')
-    return pattern.test(source)
-      ? source.replace(pattern, ' ' + name + '="' + value + '"')
-      : source + ' ' + name + '="' + value + '"'
-  }
-  let updated = setAttribute(attributes, 'android:icon', '@mipmap/ic_launcher')
-  updated = setAttribute(updated, 'android:roundIcon', '@mipmap/ic_launcher_round')
-  return '<application' + updated + '>'
-})
-if (!manifest.includes('android:icon="@mipmap/ic_launcher"') || !manifest.includes('android:roundIcon="@mipmap/ic_launcher_round"')) {
-  throw new Error('Could not bind RWBZ launcher icon in AndroidManifest.xml')
+// Bind Android directly to uniquely named RWBZ resources, avoiding any scaffold/Vite defaults.
+const appStart = manifest.indexOf('<application')
+if (appStart < 0) throw new Error('Could not locate Android application manifest element.')
+const appEnd = manifest.indexOf('>', appStart)
+if (appEnd < 0) throw new Error('Could not parse Android application manifest element.')
+let appTag = manifest.slice(appStart, appEnd + 1)
+const setAttribute = (tag, name, value) => {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const pattern = new RegExp('\\s' + escaped + '="[^"]*"')
+  return pattern.test(tag) ? tag.replace(pattern, ' ' + name + '="' + value + '"') : tag.slice(0, -1) + ' ' + name + '="' + value + '">'
+}
+appTag = setAttribute(appTag, 'android:icon', '@mipmap/rwbz_launcher')
+appTag = setAttribute(appTag, 'android:roundIcon', '@mipmap/rwbz_launcher_round')
+manifest = manifest.slice(0, appStart) + appTag + manifest.slice(appEnd + 1)
+if (!manifest.includes('android:icon="@mipmap/rwbz_launcher"') || !manifest.includes('android:roundIcon="@mipmap/rwbz_launcher_round"')) {
+  throw new Error('RWBZ Saturn launcher icon references were not applied.')
 }
 writeFileSync(manifestPath, manifest)
 
