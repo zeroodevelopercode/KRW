@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const root = process.cwd()
-const source = join(root, 'assets/rwbz-saturn.jpg')
+const source = join(root, 'assets/rwbz-saturn.svg')
 const androidRes = join(root, 'android/app/src/main/res')
 const densities = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 }
 
@@ -36,4 +36,4 @@ writeFileSync(join(valuesDir, 'rwbz_launcher_colors.xml'), `<?xml version="1.0" 
 </resources>
 `)
 
-console.log('Generated realistic Saturn launcher icons (legacy + adaptive).')
+console.log('Generated Saturn launcher icons (legacy + adaptive) from SVG source.')

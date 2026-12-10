@@ -1,22 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <radialGradient id="bg" cx="30%" cy="22%" r="90%"><stop offset="0" stop-color="#233d58"/><stop offset=".58" stop-color="#0c1726"/><stop offset="1" stop-color="#050a12"/></radialGradient>
- <radialGradient id="planet" cx="31%" cy="24%" r="78%"><stop offset="0" stop-color="#fff0d1"/><stop offset=".2" stop-color="#c9b18e"/><stop offset=".48" stop-color="#8e806f"/><stop offset=".72" stop-color="#4b4d56"/><stop offset="1" stop-color="#171e2b"/></radialGradient>
- <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e8c7"/><stop offset=".24" stop-color="#b6a58e"/><stop offset=".46" stop-color="#5b6471"/><stop offset=".66" stop-color="#d9c6a6"/><stop offset="1" stop-color="#657080"/></linearGradient>
- <radialGradient id="shine" cx="35%" cy="18%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".48"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
- <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter>
- <clipPath id="clip"><circle cx="256" cy="256" r="125"/></clipPath>
+ <radialGradient id="space" cx="48%" cy="42%" r="75%"><stop stop-color="#17243a"/><stop offset="1" stop-color="#030711"/></radialGradient>
+ <radialGradient id="planet" cx="33%" cy="28%" r="76%"><stop stop-color="#fff0c9"/><stop offset=".22" stop-color="#e8c995"/><stop offset=".48" stop-color="#c99b62"/><stop offset=".72" stop-color="#8e6547"/><stop offset="1" stop-color="#342a2b"/></radialGradient>
+ <linearGradient id="rings" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4dfb5"/><stop offset=".18" stop-color="#a98763"/><stop offset=".32" stop-color="#e8d3aa"/><stop offset=".46" stop-color="#66513f"/><stop offset=".58" stop-color="#d9bd91"/><stop offset=".76" stop-color="#806347"/><stop offset="1" stop-color="#d9c29e"/></linearGradient>
+ <linearGradient id="ringShade" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#5b473b"/><stop offset=".25" stop-color="#f0dcb7"/><stop offset=".5" stop-color="#8c6d50"/><stop offset=".75" stop-color="#e9d5ad"/><stop offset="1" stop-color="#594337"/></linearGradient>
+ <clipPath id="disc"><circle cx="256" cy="250" r="105"/></clipPath>
+ <filter id="blur"><feGaussianBlur stdDeviation="16"/></filter>
 </defs>
-<rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<circle cx="256" cy="256" r="190" fill="#6fa9d8" opacity=".09" filter="url(#shadow)"/>
-<ellipse cx="256" cy="270" rx="208" ry="69" transform="rotate(-24 256 270)" fill="none" stroke="#050912" stroke-width="42" opacity=".8"/>
-<circle cx="256" cy="256" r="125" fill="url(#planet)"/>
-<g clip-path="url(#clip)" opacity=".32" fill="none" stroke="#171b23">
- <path d="M112 190 Q255 230 390 170" stroke-width="5"/><path d="M118 225 Q250 264 395 209" stroke-width="3"/><path d="M125 300 Q260 260 390 322" stroke-width="5"/><path d="M145 345 Q270 302 374 355" stroke-width="3"/>
+<rect width="512" height="512" fill="url(#space)"/>
+<g fill="#d9e5f2" opacity=".55"><circle cx="72" cy="94" r="1.5"/><circle cx="420" cy="86" r="1.2"/><circle cx="392" cy="392" r="1.4"/><circle cx="105" cy="366" r="1"/><circle cx="455" cy="245" r="1.1"/><circle cx="170" cy="55" r=".9"/><circle cx="330" cy="450" r="1"/></g>
+<ellipse cx="256" cy="264" rx="217" ry="74" fill="none" stroke="#d4bd9b" stroke-width="34" opacity=".2" filter="url(#blur)"/>
+<ellipse cx="256" cy="264" rx="216" ry="72" fill="none" stroke="url(#rings)" stroke-width="48" opacity=".95"/>
+<ellipse cx="256" cy="264" rx="216" ry="72" fill="none" stroke="#3d302b" stroke-width="2" opacity=".75"/>
+<ellipse cx="256" cy="264" rx="184" ry="59" fill="none" stroke="#f1dfbf" stroke-width="7" opacity=".75"/>
+<ellipse cx="256" cy="264" rx="154" ry="49" fill="none" stroke="#5b4839" stroke-width="4" opacity=".85"/>
+<circle cx="256" cy="250" r="105" fill="url(#planet)"/>
+<g clip-path="url(#disc)" opacity=".44">
+ <path d="M142 195 Q256 178 370 198" stroke="#f8e5bf" stroke-width="13" fill="none"/>
+ <path d="M145 220 Q256 204 367 224" stroke="#9a704e" stroke-width="10" fill="none"/>
+ <path d="M145 245 Q256 230 367 248" stroke="#f0d4a4" stroke-width="12" fill="none"/>
+ <path d="M145 273 Q256 257 367 276" stroke="#81583e" stroke-width="12" fill="none"/>
+ <path d="M151 300 Q256 286 361 303" stroke="#f3d8ac" stroke-width="10" fill="none"/>
+ <path d="M170 327 Q256 317 342 328" stroke="#6e4c3a" stroke-width="9" fill="none"/>
 </g>
-<circle cx="256" cy="256" r="125" fill="url(#shine)"/>
-<ellipse cx="256" cy="270" rx="208" ry="69" transform="rotate(-24 256 270)" fill="none" stroke="url(#ring)" stroke-width="28"/>
-<ellipse cx="256" cy="270" rx="208" ry="69" transform="rotate(-24 256 270)" fill="none" stroke="#fff2d8" stroke-opacity=".45" stroke-width="3"/>
-<path d="M73 352 Q170 405 275 395" fill="none" stroke="#e6d6ba" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/>
-<path d="M310 144 Q388 171 431 228" fill="none" stroke="#d8c6a9" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="256" cy="264" rx="216" ry="72" fill="none" stroke="url(#ringShade)" stroke-width="22" stroke-dasharray="340 1020" stroke-dashoffset="-90" opacity=".95"/>
+<path d="M49 264 Q256 190 463 264" fill="none" stroke="#f5e4c5" stroke-width="2" opacity=".7"/>
+<path d="M58 278 Q256 344 454 278" fill="none" stroke="#4b392e" stroke-width="2" opacity=".8"/>
 </svg>
