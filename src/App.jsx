@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'react'
-import Loading from './pages/Loading'
-import { usePageLoader, KEEP_LOADER } from './hooks/usePageLoader'
 import { Orbit, Globe2, ShieldCheck, Zap, ArrowUpRight, Code2, LogIn, LogOut, LoaderCircle, UserRound, Check } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
@@ -11,15 +9,12 @@ const features = [
 ]
 
 const cleanUrl = () => window.history.replaceState({}, '', window.location.pathname)
-const PAGE_LABELS = { landing: 'Beranda', login: 'Login', dashboard: 'Dashboard' }
 
 export default function App() {
   const [page, setPage] = useState(new URLSearchParams(window.location.search).get('page') === 'login' ? 'login' : 'landing')
   const [user, setUser] = useState(null)
   const [authLoading, setAuthLoading] = useState(false)
   const [authError, setAuthError] = useState('')
-  const [authChecked, setAuthChecked] = useState(!supabase)
-  const { loaderProps, run, release } = usePageLoader('RWBZ')
 
   useEffect(() => {
     if (!supabase) return undefined
@@ -34,7 +29,7 @@ export default function App() {
         setPage('dashboard')
         cleanUrl()
       }
-    }).finally(() => { if (mounted) setAuthChecked(true) })
+    })
 
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return
@@ -45,7 +40,8 @@ export default function App() {
         setPage('dashboard')
         cleanUrl()
       } else if (event === 'SIGNED_OUT') {
-        run(PAGE_LABELS.landing, () => { setPage('landing'); cleanUrl() })
+        setPage('landing')
+        cleanUrl()
       }
     })
 
@@ -54,19 +50,6 @@ export default function App() {
       listener.subscription.unsubscribe()
     }
   }, [])
-
-  useEffect(() => {
-    if (!authChecked) return undefined
-    let cancelled = false
-    const pageLoaded = new Promise((resolve) => {
-      if (document.readyState === 'complete') resolve()
-      else window.addEventListener('load', resolve, { once: true })
-    })
-    const fontsReady = document.fonts?.ready ?? Promise.resolve()
-    const safety = new Promise((resolve) => setTimeout(resolve, 8000))
-    Promise.race([Promise.all([pageLoaded, fontsReady]), safety]).then(() => { if (!cancelled) release() })
-    return () => { cancelled = true }
-  }, [authChecked, release])
 
   useEffect(() => {
     if (page !== 'landing' && page !== 'dashboard') return undefined
@@ -183,26 +166,25 @@ export default function App() {
 
   useEffect(() => {
     const onPopState = () => {
-      const wantsLogin = new URLSearchParams(window.location.search).get('page') === 'login'
-      const next = user ? 'dashboard' : (wantsLogin ? 'login' : 'landing')
-      run(PAGE_LABELS[next], () => setPage(next))
+      if (user) setPage('dashboard')
+      else setPage(new URLSearchParams(window.location.search).get('page') === 'login' ? 'login' : 'landing')
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
-  }, [user, run])
+  }, [user])
 
-  const openLogin = () => run(PAGE_LABELS.login, () => {
+  const openLogin = () => {
     setAuthError('')
     window.history.pushState({ page: 'login' }, '', window.location.pathname + '?page=login')
     setPage('login')
     window.scrollTo({ top: 0, behavior: 'auto' })
-  })
+  }
 
-  const closeLogin = () => run(PAGE_LABELS.landing, () => {
+  const closeLogin = () => {
     cleanUrl()
     setPage('landing')
     setAuthError('')
-  })
+  }
 
   const signInWithGoogle = async () => {
     if (!supabase) {
@@ -212,18 +194,17 @@ export default function App() {
     setAuthLoading(true)
     setAuthError('')
     const redirectTo = window.location.origin + window.location.pathname
-    await run('Google', async () => {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo, queryParams: { prompt: 'select_account' } },
-      })
-      if (error) {
-        setAuthError(error.message)
-        setAuthLoading(false)
-        return undefined
-      }
-      return KEEP_LOADER
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo,
+        queryParams: { prompt: 'select_account' },
+      },
     })
+    if (error) {
+      setAuthError(error.message)
+      setAuthLoading(false)
+    }
   }
 
   const signOut = async () => {
@@ -240,8 +221,8 @@ export default function App() {
         <a className="nav-brand" href="#home" onClick={(event) => {
           if (page !== 'landing') {
             event.preventDefault()
-            const next = user ? 'dashboard' : 'landing'
-            run(PAGE_LABELS[next], () => { setPage(next); cleanUrl() })
+            setPage(user ? 'dashboard' : 'landing')
+            cleanUrl()
           }
         }}>
           <span className="brand-orbit"><Orbit size={17} strokeWidth={1.8} /></span>
@@ -261,7 +242,6 @@ export default function App() {
   if (page === 'login' && !user) {
     return (
       <main className="auth-page">
-        <Loading {...loaderProps} />
         <div className="ambient ambient-one" />
         <div className="ambient ambient-two" />
         <button className="auth-back" onClick={closeLogin} aria-label="Back to landing">
@@ -292,7 +272,6 @@ export default function App() {
   if (user) {
     return (
       <main className="dashboard-page">
-        <Loading {...loaderProps} />
         <div className="ambient ambient-one" />
         <div className="ambient ambient-two" />
         <Header />
@@ -327,7 +306,6 @@ export default function App() {
 
   return (
     <main className="landing">
-      <Loading {...loaderProps} />
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
       <Header />
