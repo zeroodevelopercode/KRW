@@ -46,7 +46,7 @@ manifest = manifest.replace(/<application\\b([^>]*)>/, (_match, attributes) => {
   updated = setAttribute(updated, 'android:roundIcon', '@mipmap/ic_launcher_round')
   return '<application' + updated + '>'
 })
-if (!/<application\\b[^>]*android:icon="@mipmap\\/ic_launcher"/.test(manifest)) {
+if (!manifest.includes('android:icon="@mipmap/ic_launcher"') || !manifest.includes('android:roundIcon="@mipmap/ic_launcher_round"')) {
   throw new Error('Could not bind RWBZ launcher icon in AndroidManifest.xml')
 }
 writeFileSync(manifestPath, manifest)
