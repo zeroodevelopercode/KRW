@@ -54,6 +54,7 @@ jobs:
           ANDROID_VERSION_CODE: ${{ github.run_number }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
+          echo "RWBZ_VERSION=$VERSION" >> "$GITHUB_ENV"
           node -e "const fs=require('fs');const m={version:process.argv[1],versionCode:Number(process.env.ANDROID_VERSION_CODE),apkUrl:'https://github.com/zeroodevelopercode/KRW/releases/latest/download/RWBZ.apk'};fs.writeFileSync('public/version.json',JSON.stringify(m,null,2)+'\\n')" "$VERSION"
 
       - name: Build web bundle for Android
