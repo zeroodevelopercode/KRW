@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Orbit, Globe2, ShieldCheck, Zap, Gauge, LockKeyhole, ArrowUpRight, Code2, Sparkles, Menu, X, Check, LogIn } from 'lucide-react'
+import { Orbit, Globe2, ShieldCheck, Zap, ArrowUpRight, Code2, X, Check, LogIn } from 'lucide-react'
 
 const features = [
   { icon: Globe2, number: '01', title: 'Global locations', text: 'Move between public and global server locations from one simple place.' },
@@ -10,7 +10,6 @@ const features = [
 export default function App() {
   const [scrolled, setScrolled] = useState(false)
   const [loginOpen, setLoginOpen] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36)
@@ -19,8 +18,6 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const closeMenu = () => setMenuOpen(false)
-
   return (
     <main className="landing">
       <div className="ambient ambient-one" />
@@ -28,23 +25,22 @@ export default function App() {
 
       <header className={scrolled ? 'site-header is-floating' : 'site-header'}>
         <nav className="nav-shell">
-          <a className="nav-brand" href="#home" onClick={closeMenu}>
+          <a className="nav-brand" href="#home">
             <span className="brand-orbit"><Orbit size={17} strokeWidth={1.8} /></span>
             <span>RW<span className="brand-muted">BZ</span></span>
           </a>
-          <div className={menuOpen ? 'nav-links open' : 'nav-links'}>
-            <a href="#functions" onClick={closeMenu}>Functions</a>
-            <a href="#pricing" onClick={closeMenu}>Pricing</a>
-            <a href="#developers" onClick={closeMenu}>Developers</a>
+          <div className="nav-links">
+            <a href="#functions">Functions</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#developers">Developers</a>
           </div>
           <button className="nav-login" onClick={() => setLoginOpen(true)}>Login <ArrowUpRight size={14}/></button>
-          <button className="menu-toggle" aria-label="Toggle menu" onClick={() => setMenuOpen(v => !v)}>{menuOpen ? <X size={19}/> : <Menu size={19}/>}</button>
         </nav>
       </header>
 
       <section className="hero-section page-width" id="home">
         <div className="hero-copy">
-          <div className="status-label"><span className="status-dot"/> PRIVATE NETWORK EXPERIENCE</div>
+          <div className="status-label">PRIVATE NETWORK EXPERIENCE</div>
           <h1>Welcome to<br/><span>rwbz.Co</span></h1>
           <p className="hero-description">Tempat perpindahan server publik ke server global. Satu ruang untuk koneksi yang lebih fleksibel, simpel, dan mudah dikendalikan.</p>
           <div className="hero-actions">
@@ -58,11 +54,11 @@ export default function App() {
           <div className="planet-ring"/>
           <div className="planet-core"><Orbit size={47} strokeWidth={1.1}/></div>
           <div className="orbit-path path-a"/><div className="orbit-path path-b"/>
-          <div className="node node-a"><span/>PUBLIC</div>
-          <div className="node node-b"><span/>GLOBAL</div>
+          <div className="node node-a">PUBLIC</div>
+          <div className="node node-b">GLOBAL</div>
           <div className="visual-caption"><span>RWBZ / NETWORK</span><b>ONE WORLD. MORE ROUTES.</b></div>
         </div>
-        <div className="hero-bottomline"><span>01 / INTRODUCTION</span><span>SCROLL TO EXPLORE <span className="scroll-arrow">↓</span></span></div>
+        <div className="hero-bottomline"><span>01 / INTRODUCTION</span></div>
       </section>
 
       <section className="content-section page-width" id="functions">
@@ -93,7 +89,6 @@ export default function App() {
         <div className="dev-card">
           <div className="dev-symbol"><Code2 size={25}/></div>
           <div className="dev-copy"><div className="section-index">03 — THE PEOPLE BEHIND IT</div><h2>Built by curious minds.</h2><p>RWBZ is a growing project by its development team. More about the people and the project will be shared here.</p></div>
-          <div className="dev-stamp"><Sparkles size={16}/><span>IN DEVELOPMENT</span></div>
         </div>
       </section>
 
@@ -104,7 +99,7 @@ export default function App() {
         </div>
       </section>
 
-      <footer className="site-footer page-width"><a className="footer-brand" href="#home"><span className="brand-orbit"><Orbit size={15}/></span> RWBZ</a><span>© 2026 RWBZ.CO</span><a href="#home">BACK TO TOP ↑</a></footer>
+      <footer className="site-footer page-width"><a className="footer-brand" href="#home"><span className="brand-orbit"><Orbit size={15}/></span> RWBZ</a><span>Developed by ZELLOO</span><a href="#home">BACK TO TOP ↑</a></footer>
 
       {loginOpen && <div className="modal-backdrop" role="presentation" onClick={() => setLoginOpen(false)}>
         <section className="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title" onClick={e => e.stopPropagation()}>
