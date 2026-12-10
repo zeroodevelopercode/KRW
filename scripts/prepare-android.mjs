@@ -58,6 +58,26 @@ if (!gradle.includes('signingConfigs {')) {
 }
 writeFileSync(gradlePath, gradle)
 
+// The native Google sign-in plugin uses AndroidX Browser 1.9.0, which requires
+// Android Gradle Plugin 8.9.1+ and compileSdk 36.
+const rootExtPath = join(root, 'android/build.gradle')
+let rootExtGradle = readFileSync(rootExtPath, 'utf8')
+
+if (/compileSdkVersion\s*=\s*\d+/.test(rootExtGradle)) {
+  rootExtGradle = rootExtGradle.replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 36')
+} else if (/compileSdkVersion\s+\d+/.test(rootExtGradle)) {
+  rootExtGradle = rootExtGradle.replace(/compileSdkVersion\s+\d+/, 'compileSdkVersion 36')
+} else {
+  throw new Error('Could not locate compileSdkVersion in android/build.gradle')
+}
+
+if (/com\.android\.tools\.build:gradle:[0-9.]+/.test(rootExtGradle)) {
+  rootExtGradle = rootExtGradle.replace(/com\.android\.tools\.build:gradle:[0-9.]+/, 'com.android.tools.build:gradle:8.9.1')
+} else {
+  throw new Error('Could not locate Android Gradle Plugin version in android/build.gradle')
+}
+writeFileSync(rootExtPath, rootExtGradle)
+
 // Capacitor's browser helper currently pins AndroidX Browser 1.4.0,
 // while the native Google sign-in plugin requires 1.9.0.
 // Force one compatible version across Android compile/runtime classpaths.
