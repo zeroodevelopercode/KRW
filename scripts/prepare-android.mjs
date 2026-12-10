@@ -1,0 +1,55 @@
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const root = process.cwd()
+const packageInfo = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+const versionCode = Number(process.env.ANDROID_VERSION_CODE || 1)
+const versionName = packageInfo.version
+const appDir = join(root, 'android/app')
+const javaDir = join(appDir, 'src/main/java/com/rwbz/app')
+const xmlDir = join(appDir, 'src/main/res/xml')
+mkdirSync(javaDir, { recursive: true })
+mkdirSync(xmlDir, { recursive: true })
+copyFileSync(join(root, 'native/android/MainActivity.java'), join(javaDir, 'MainActivity.java'))
+copyFileSync(join(root, 'native/android/RwbzUpdaterPlugin.java'), join(javaDir, 'RwbzUpdaterPlugin.java'))
+copyFileSync(join(root, 'native/android/file_paths.xml'), join(xmlDir, 'rwbz_file_paths.xml'))
+
+const manifestPath = join(appDir, 'src/main/AndroidManifest.xml')
+let manifest = readFileSync(manifestPath, 'utf8')
+if (!manifest.includes('android.permission.REQUEST_INSTALL_PACKAGES')) {
+  manifest = manifest.replace('<application', '  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n\n    <application')
+}
+if (!manifest.includes('com.rwbz.app.fileprovider')) {
+  manifest = manifest.replace('</application>', `
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="com.rwbz.app.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/rwbz_file_paths" />
+        </provider>
+    </application>`)
+}
+writeFileSync(manifestPath, manifest)
+
+const gradlePath = join(appDir, 'build.gradle')
+let gradle = readFileSync(gradlePath, 'utf8')
+gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode ' + versionCode)
+gradle = gradle.replace(/versionName\s+['"][^'"]+['"]/, 'versionName "' + versionName + '"')
+if (!gradle.includes('signingConfigs {')) {
+  gradle = gradle.replace('    buildTypes {', `    signingConfigs {
+        release {
+            storeFile file(System.getenv('RWBZ_KEYSTORE_PATH'))
+            storePassword System.getenv('RWBZ_KEYSTORE_PASSWORD')
+            keyAlias System.getenv('RWBZ_KEY_ALIAS')
+            keyPassword System.getenv('RWBZ_KEY_PASSWORD')
+        }
+    }
+
+    buildTypes {`)
+  gradle = gradle.replace('        release {', '        release {\n            signingConfig signingConfigs.release')
+}
+writeFileSync(gradlePath, gradle)
+console.log('Prepared RWBZ Android ' + versionName + ' (' + versionCode + ')')
