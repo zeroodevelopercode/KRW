@@ -57,4 +57,22 @@ if (!gradle.includes('signingConfigs {')) {
   gradle = gradle.slice(0, releaseIndex) + gradle.slice(releaseIndex).replace('        release {', '        release {\n            signingConfig signingConfigs.release')
 }
 writeFileSync(gradlePath, gradle)
+
+// Capacitor's browser helper currently pins AndroidX Browser 1.4.0,
+// while the native Google sign-in plugin requires 1.9.0.
+// Force one compatible version across Android compile/runtime classpaths.
+const rootGradlePath = join(root, 'android/build.gradle')
+let rootGradle = readFileSync(rootGradlePath, 'utf8')
+const browserResolution = `
+subprojects {
+    configurations.configureEach {
+        resolutionStrategy.force 'androidx.browser:browser:1.9.0'
+    }
+}
+`
+if (!rootGradle.includes("androidx.browser:browser:1.9.0")) {
+  rootGradle += '\\n' + browserResolution
+  writeFileSync(rootGradlePath, rootGradle)
+}
+
 console.log('Prepared RWBZ Android ' + versionName + ' (' + versionCode + ')')
