@@ -71,7 +71,7 @@ subprojects {
 }
 `
 if (!rootGradle.includes("androidx.browser:browser:1.9.0")) {
-  rootGradle += '\\n' + browserResolution
+  rootGradle += String.fromCharCode(10) + browserResolution
   writeFileSync(rootGradlePath, rootGradle)
 }
 
