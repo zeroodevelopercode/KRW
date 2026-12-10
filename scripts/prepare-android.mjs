@@ -34,6 +34,21 @@ if (!manifest.includes('com.rwbz.app.fileprovider')) {
         </provider>
     </application>`)
 }
+// Explicitly bind the launcher activity to the generated RWBZ icon resources.
+manifest = manifest.replace(/<application\\b([^>]*)>/, (_match, attributes) => {
+  const setAttribute = (source, name, value) => {
+    const pattern = new RegExp('\\\\s' + name + '="[^"]*"')
+    return pattern.test(source)
+      ? source.replace(pattern, ' ' + name + '="' + value + '"')
+      : source + ' ' + name + '="' + value + '"'
+  }
+  let updated = setAttribute(attributes, 'android:icon', '@mipmap/ic_launcher')
+  updated = setAttribute(updated, 'android:roundIcon', '@mipmap/ic_launcher_round')
+  return '<application' + updated + '>'
+})
+if (!/<application\\b[^>]*android:icon="@mipmap\\/ic_launcher"/.test(manifest)) {
+  throw new Error('Could not bind RWBZ launcher icon in AndroidManifest.xml')
+}
 writeFileSync(manifestPath, manifest)
 
 const gradlePath = join(appDir, 'build.gradle')
