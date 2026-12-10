@@ -96,6 +96,22 @@ jobs:
           echo "RWBZ_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
           echo "RWBZ_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
 
+      - name: Publish release signing SHA-1 for Google Android OAuth setup
+        run: |
+          FINGERPRINT="$(keytool -list -v -keystore "$RWBZ_KEYSTORE_PATH" -storepass "$RWBZ_KEYSTORE_PASSWORD" -alias "$RWBZ_KEY_ALIAS" | awk -F': ' '/SHA1:/{print $2; exit}')"
+          if [ -z "$FINGERPRINT" ]; then
+            echo "Could not read release signing SHA-1 fingerprint." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          {
+            echo "### Google Android OAuth configuration"
+            echo
+            echo "- Android package: `com.rwbz.app`"
+            echo "- Release signing SHA-1: `$FINGERPRINT`"
+            echo
+            echo "Use this package name and SHA-1 when registering the Android OAuth client in Google Cloud. Keep the Web Client ID as the plugin's webClientId."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Build signed APK
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon
