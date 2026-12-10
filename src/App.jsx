@@ -28,11 +28,15 @@ function NativeUpdatePrompt() {
         const latest = await response.json()
         const currentParts = String(__APP_VERSION__).split('.').map(Number)
         const latestParts = String(latest.version || '0').split('.').map(Number)
-        const newer = latestParts.some((part, index) => {
+        let newer = false
+        for (let index = 0; index < Math.max(currentParts.length, latestParts.length); index += 1) {
           const current = currentParts[index] || 0
-          if (part !== current) return part > current
-          return false
-        }) && latestParts.some((part, index) => part !== (currentParts[index] || 0))
+          const available = latestParts[index] || 0
+          if (available !== current) {
+            newer = available > current
+            break
+          }
+        }
         if (active && newer && latest.apkUrl) setUpdate(latest)
       } catch {
         // Keep app usable when the update endpoint is temporarily unavailable.
