@@ -11,7 +11,6 @@ const features = [
 const cleanUrl = () => window.history.replaceState({}, '', window.location.pathname)
 
 export default function App() {
-  const [scrolled, setScrolled] = useState(false)
   const [page, setPage] = useState(new URLSearchParams(window.location.search).get('page') === 'login' ? 'login' : 'landing')
   const [user, setUser] = useState(null)
   const [authLoading, setAuthLoading] = useState(false)
@@ -53,10 +52,71 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    const onScroll = () => setScrolled((current) => current ? window.scrollY > 18 : window.scrollY > 48)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    if (page !== 'landing' && page !== 'dashboard') return undefined
+
+    const header = document.querySelector('.site-header')
+    const shell = header?.querySelector('.nav-shell')
+    const brand = header?.querySelector('.nav-brand')
+    const orbit = header?.querySelector('.brand-orbit')
+    if (!header || !shell) return undefined
+
+    let frame = 0
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
+    const lerp = (from, to, progress) => from + (to - from) * progress
+
+    const renderMorph = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const raw = clamp(window.scrollY / 104, 0, 1)
+        // Smoothstep makes the morph ease in and out while following the scroll.
+        const p = raw * raw * (3 - 2 * raw)
+        const mobile = window.innerWidth <= 760
+        const outerPadding = lerp(mobile ? 19 : 32, mobile ? 10 : 16, p)
+        const fullWidth = window.innerWidth - outerPadding * 2
+        const targetWidth = mobile
+          ? window.innerWidth - 28
+          : Math.min(650, window.innerWidth - 56)
+        const width = lerp(fullWidth, targetWidth, p)
+        const height = lerp(mobile ? 70 : 82, mobile ? 57 : 60, p)
+        const radius = lerp(10, 999, p)
+        const top = lerp(0, mobile ? 10 : 14, p)
+
+        header.style.paddingLeft = `${outerPadding}px`
+        header.style.paddingRight = `${outerPadding}px`
+        header.style.top = `${top}px`
+        header.style.transition = 'none'
+
+        shell.style.width = `${width}px`
+        shell.style.maxWidth = 'none'
+        shell.style.height = `${height}px`
+        shell.style.paddingLeft = `${lerp(0, mobile ? 13 : 18, p)}px`
+        shell.style.paddingRight = `${lerp(0, mobile ? 13 : 18, p)}px`
+        shell.style.borderRadius = `${radius}px`
+        shell.style.border = `1px solid rgba(190,220,247,${p * .19})`
+        shell.style.borderBottomColor = p < .02 ? 'rgba(255,255,255,.075)' : `rgba(190,220,247,${p * .19})`
+        shell.style.background = `rgba(18,31,47,${p * .97})`
+        shell.style.boxShadow = `0 12px 34px rgba(0,0,0,${p * .25}), 0 1px 0 rgba(255,255,255,${p * .055}) inset`
+        shell.style.backdropFilter = `blur(${p * 18}px)`
+        shell.style.webkitBackdropFilter = `blur(${p * 18}px)`
+        shell.style.transition = 'none'
+
+        if (brand) brand.style.fontSize = `${lerp(17, 15, p)}px`
+        if (orbit) {
+          const size = lerp(31, 27, p)
+          orbit.style.width = `${size}px`
+          orbit.style.height = `${size}px`
+        }
+      })
+    }
+
+    renderMorph()
+    window.addEventListener('scroll', renderMorph, { passive: true })
+    window.addEventListener('resize', renderMorph)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', renderMorph)
+      window.removeEventListener('resize', renderMorph)
+    }
   }, [page])
 
   useEffect(() => {
@@ -130,7 +190,7 @@ export default function App() {
   }
 
   const Header = () => (
-    <header className={scrolled ? 'site-header is-floating' : 'site-header'}>
+    <header className="site-header">
       <nav className="nav-shell">
         <a className="nav-brand" href="#home" onClick={(event) => {
           if (page !== 'landing') {
