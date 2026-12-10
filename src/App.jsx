@@ -3,6 +3,7 @@ import { Orbit, Globe2, ShieldCheck, Zap, ArrowUpRight, Code2, LogIn, LogOut, Lo
 import { supabase } from './lib/supabase'
 import { isNativeRwbz, RwbzUpdater, RwbzWireGuard } from './lib/nativeUpdater'
 import { getNativeGoogleIdToken, initializeNativeGoogleLogin } from './lib/nativeGoogleLogin'
+import { registerRwbzDevice, getRwbzPeerStatus } from './lib/rwbzApi'
 
 const features = [
   { icon: Globe2, number: '01', title: 'Global locations', text: 'Move between public and global server locations from one simple place.' },
@@ -178,12 +179,50 @@ export default function App() {
     setVpnError('')
     setVpnNotice('')
     try {
-      const result = await RwbzWireGuard.start()
+      const [identity, device] = await Promise.all([
+        RwbzWireGuard.getIdentity(),
+        RwbzWireGuard.getDeviceInfo(),
+      ])
+      const publicKey = identity?.publicKey || ''
+      const deviceId = device?.deviceId || ''
+      if (!publicKey || !deviceId) throw new Error('Identitas perangkat belum siap.')
+
+      setVpnIdentity(publicKey)
+      setVpnNotice('Mendaftarkan perangkat ke server RWBZ...')
+      await registerRwbzDevice({
+        deviceId,
+        deviceName: device?.deviceName || 'Android device',
+        publicKey,
+      })
+
+      let provisioned = null
+      for (let attempt = 0; attempt < 40; attempt += 1) {
+        const result = await getRwbzPeerStatus(deviceId)
+        const request = result?.requests?.[0]
+        if (request?.status === 'active') {
+          provisioned = request
+          break
+        }
+        if (request?.status === 'failed' || request?.status === 'revoked') {
+          throw new Error('Pendaftaran perangkat gagal: ' + (request.error_code || request.status))
+        }
+        setVpnNotice('Menunggu VPS menyiapkan koneksi... (' + (attempt + 1) + '/40)')
+        await new Promise((resolve) => window.setTimeout(resolve, 3000))
+      }
+
+      if (!provisioned) throw new Error('Server belum menyelesaikan provisioning. Coba lagi beberapa saat.')
+      const config = {
+        assignedIp: String(provisioned.assigned_ip || '').split('/')[0],
+        serverPublicKey: provisioned.server_public_key || '',
+        serverEndpoint: provisioned.server_endpoint || '',
+      }
+      const result = await RwbzWireGuard.start({ config })
       setVpnActive(Boolean(result?.active))
-      setVpnIdentity(result?.publicKey || vpnIdentity)
-      setVpnNotice('Tunnel aktif di perangkat. Pastikan public key perangkat sudah terdaftar di server.')
+      setVpnIdentity(result?.publicKey || publicKey)
+      setVpnNotice('Koneksi RWBZ berhasil diaktifkan.')
     } catch (error) {
       setVpnError(error?.message || 'RWBZ gagal mengaktifkan koneksi.')
+      setVpnNotice('')
     } finally {
       setVpnBusy(false)
     }
