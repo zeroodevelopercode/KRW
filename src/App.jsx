@@ -1,60 +1,121 @@
-import { useState } from 'react'
-import { Activity, ArrowDownToLine, ArrowUpFromLine, ChevronDown, Globe2, ShieldCheck, Zap } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Orbit, Globe2, ShieldCheck, Zap, Gauge, LockKeyhole, ArrowUpRight, Code2, Sparkles, Menu, X, Check, LogIn } from 'lucide-react'
 
-const locations = [
-  { name: 'Singapore', code: 'SG', ping: '24 ms', flag: '🇸🇬' },
-  { name: 'Japan', code: 'JP', ping: '68 ms', flag: '🇯🇵' },
-  { name: 'United States', code: 'US', ping: '182 ms', flag: '🇺🇸' },
+const features = [
+  { icon: Globe2, number: '01', title: 'Global locations', text: 'Move between public and global server locations from one simple place.' },
+  { icon: Zap, number: '02', title: 'Fast connection', text: 'A lightweight experience designed to make server switching feel effortless.' },
+  { icon: ShieldCheck, number: '03', title: 'Simple control', text: 'A clear dashboard for your connection, account and server preferences.' },
 ]
 
 export default function App() {
-  const [connected, setConnected] = useState(false)
-  const [selected, setSelected] = useState(0)
+  const [scrolled, setScrolled] = useState(false)
+  const [loginOpen, setLoginOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const server = locations[selected]
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 36)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  const closeMenu = () => setMenuOpen(false)
 
   return (
-    <main className="app-shell">
-      <header className="topbar">
-        <a className="brand" href="#"><span className="brand-mark"><ShieldCheck size={21}/></span><span>RW <b>by Zello</b></span></a>
-        <span className="secure-label"><span className="live-dot"/> PRIVATE NETWORK</span>
+    <main className="landing">
+      <div className="ambient ambient-one" />
+      <div className="ambient ambient-two" />
+
+      <header className={scrolled ? 'site-header is-floating' : 'site-header'}>
+        <nav className="nav-shell">
+          <a className="nav-brand" href="#home" onClick={closeMenu}>
+            <span className="brand-orbit"><Orbit size={17} strokeWidth={1.8} /></span>
+            <span>RW<span className="brand-muted">BZ</span></span>
+          </a>
+          <div className={menuOpen ? 'nav-links open' : 'nav-links'}>
+            <a href="#functions" onClick={closeMenu}>Functions</a>
+            <a href="#pricing" onClick={closeMenu}>Pricing</a>
+            <a href="#developers" onClick={closeMenu}>Developers</a>
+          </div>
+          <button className="nav-login" onClick={() => setLoginOpen(true)}>Login <ArrowUpRight size={14}/></button>
+          <button className="menu-toggle" aria-label="Toggle menu" onClick={() => setMenuOpen(v => !v)}>{menuOpen ? <X size={19}/> : <Menu size={19}/>}</button>
+        </nav>
       </header>
 
-      <section className="hero">
-        <div className="eyebrow"><span className="eyebrow-line"/> YOUR CONNECTION, YOUR CONTROL</div>
-        <h1>Browse with<br/><span>more freedom.</span></h1>
-        <p className="intro">A clean, simple connection dashboard. Choose a server and manage your session from one place.</p>
+      <section className="hero-section page-width" id="home">
+        <div className="hero-copy">
+          <div className="status-label"><span className="status-dot"/> PRIVATE NETWORK EXPERIENCE</div>
+          <h1>Welcome to<br/><span>rwbz.Co</span></h1>
+          <p className="hero-description">Tempat perpindahan server publik ke server global. Satu ruang untuk koneksi yang lebih fleksibel, simpel, dan mudah dikendalikan.</p>
+          <div className="hero-actions">
+            <a className="primary-action" href="#functions">Explore RWBZ <ArrowUpRight size={17}/></a>
+            <span className="hero-note"><span className="note-line"/> Built for everywhere.</span>
+          </div>
+        </div>
+        <div className="hero-visual" aria-label="Global network illustration">
+          <div className="visual-glow"/>
+          <div className="planet planet-back"/>
+          <div className="planet-ring"/>
+          <div className="planet-core"><Orbit size={47} strokeWidth={1.1}/></div>
+          <div className="orbit-path path-a"/><div className="orbit-path path-b"/>
+          <div className="node node-a"><span/>PUBLIC</div>
+          <div className="node node-b"><span/>GLOBAL</div>
+          <div className="visual-caption"><span>RWBZ / NETWORK</span><b>ONE WORLD. MORE ROUTES.</b></div>
+        </div>
+        <div className="hero-bottomline"><span>01 / INTRODUCTION</span><span>SCROLL TO EXPLORE <span className="scroll-arrow">↓</span></span></div>
       </section>
 
-      <section className="connection-card">
-        <div className="card-top">
-          <div><div className="section-kicker">CONNECTION STATUS</div><h2>{connected ? 'Ready to explore' : 'You are disconnected'}</h2></div>
-          <span className={connected ? 'status-pill on' : 'status-pill'}><i/>{connected ? 'CONNECTED' : 'NOT CONNECTED'}</span>
+      <section className="content-section page-width" id="functions">
+        <div className="section-heading">
+          <div><div className="section-index">01 — WHAT YOU CAN DO</div><h2>Made to move<br/><span>without friction.</span></h2></div>
+          <p>Semua hal penting untuk pengalaman server global, disusun dalam satu interface yang bersih.</p>
         </div>
-        <div className={connected ? 'orb-wrap active' : 'orb-wrap'}>
-          <div className="orb-ring ring-one"/><div className="orb-ring ring-two"/>
-          <button className="power-button" onClick={() => setConnected(v => !v)} aria-label={connected ? 'Disconnect' : 'Connect'}>
-            <Zap size={30} fill={connected ? 'currentColor' : 'none'}/>
-            <span>{connected ? 'DISCONNECT' : 'CONNECT'}</span>
-          </button>
-        </div>
-        <p className="connection-hint">{connected ? 'Demo mode active. No VPN tunnel is established.' : 'Select a location, then tap connect to preview the interface.'}</p>
-        <div className="server-picker">
-          <div className="server-label"><Globe2 size={16}/> SERVER LOCATION</div>
-          <button className="server-select" onClick={() => setMenuOpen(v => !v)}>
-            <span className="flag">{server.flag}</span><span className="server-name">{server.name}<small>{server.code} · {server.ping}</small></span><ChevronDown size={18} className={menuOpen ? 'chevron rotate' : 'chevron'}/>
-          </button>
-          {menuOpen && <div className="server-menu">{locations.map((item, i) => <button key={item.code} onClick={() => {setSelected(i);setMenuOpen(false)}}><span>{item.flag}</span><span>{item.name}<small>{item.ping}</small></span></button>)}</div>}
+        <div className="feature-grid">
+          {features.map(({ icon: Icon, number, title, text }) => <article className="feature-card" key={number}>
+            <div className="feature-top"><span className="feature-icon"><Icon size={20}/></span><span>{number}</span></div>
+            <h3>{title}</h3><p>{text}</p><div className="feature-line"/>
+          </article>)}
         </div>
       </section>
 
-      <section className="stats-grid">
-        <div className="stat-card"><div className="stat-icon"><ArrowDownToLine size={18}/></div><span>DOWNLOAD</span><strong>0.0 <small>Mbps</small></strong><div className="stat-foot">Session traffic</div></div>
-        <div className="stat-card"><div className="stat-icon"><ArrowUpFromLine size={18}/></div><span>UPLOAD</span><strong>0.0 <small>Mbps</small></strong><div className="stat-foot">Session traffic</div></div>
+      <section className="pricing-section page-width" id="pricing">
+        <div className="section-heading compact">
+          <div><div className="section-index">02 — ACCESS & PRICING</div><h2>Simple access.<br/><span>Clear direction.</span></h2></div>
+          <p>Mulai dari akses publik. Detail paket dan harga akan ditampilkan setelah sistem akun dan server siap.</p>
+        </div>
+        <article className="price-card">
+          <div className="price-main"><span className="price-tag">STARTER ACCESS</span><h3>Public</h3><p>Untuk mulai mengenal pengalaman RWBZ.</p><div className="price-value">Free<span> / to start</span></div></div>
+          <div className="price-details"><div><Check size={16}/> Akses landing dan informasi server</div><div><Check size={16}/> Pengalaman interface RWBZ</div><div><Check size={16}/> Login akun saat tersedia</div><span className="price-footnote">Server availability and paid plans may be added later.</span></div>
+        </article>
       </section>
 
-      <section className="info-strip"><div className="info-icon"><Activity size={18}/></div><div><b>Connection preview</b><p>Live speed, latency and traffic metrics will appear when a real VPN backend is connected.</p></div></section>
-      <footer>RW BY ZELLO <span>·</span> BUILT FOR A BETTER CONNECTION</footer>
+      <section className="developers-section page-width" id="developers">
+        <div className="dev-card">
+          <div className="dev-symbol"><Code2 size={25}/></div>
+          <div className="dev-copy"><div className="section-index">03 — THE PEOPLE BEHIND IT</div><h2>Built by curious minds.</h2><p>RWBZ is a growing project by its development team. More about the people and the project will be shared here.</p></div>
+          <div className="dev-stamp"><Sparkles size={16}/><span>IN DEVELOPMENT</span></div>
+        </div>
+      </section>
+
+      <section className="login-section page-width" id="login">
+        <div className="login-panel">
+          <div className="login-copy"><div className="section-index">YOUR NEXT CONNECTION STARTS HERE</div><h2>Ready to enter<br/><span>the global side?</span></h2><p>Login to RWBZ and keep your experience in one place.</p></div>
+          <button className="login-wide" onClick={() => setLoginOpen(true)}><span><LogIn size={18}/> Login Here</span><ArrowUpRight size={20}/></button>
+        </div>
+      </section>
+
+      <footer className="site-footer page-width"><a className="footer-brand" href="#home"><span className="brand-orbit"><Orbit size={15}/></span> RWBZ</a><span>© 2026 RWBZ.CO</span><a href="#home">BACK TO TOP ↑</a></footer>
+
+      {loginOpen && <div className="modal-backdrop" role="presentation" onClick={() => setLoginOpen(false)}>
+        <section className="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title" onClick={e => e.stopPropagation()}>
+          <button className="modal-close" aria-label="Close" onClick={() => setLoginOpen(false)}><X size={19}/></button>
+          <span className="modal-icon"><Orbit size={23}/></span>
+          <div className="section-index">RWBZ ACCOUNT</div>
+          <h2 id="login-title">Login is coming.</h2>
+          <p>Google sign-in will be connected with Supabase in the next stage. This button is a preview and does not sign you in yet.</p>
+          <button className="modal-action" onClick={() => setLoginOpen(false)}>Got it <Check size={16}/></button>
+        </section>
+      </div>}
     </main>
   )
 }
