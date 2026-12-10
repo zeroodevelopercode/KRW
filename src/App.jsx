@@ -20,6 +20,11 @@ function NativeUpdatePrompt() {
   const [touchY, setTouchY] = useState(0)
 
   useEffect(() => {
+    const previewMode = new URLSearchParams(window.location.search).get('previewUpdate') === '1'
+    if (previewMode) {
+      setUpdate({ version: '0.2.0', apkUrl: '' })
+      return undefined
+    }
     if (!isNativeRwbz) return undefined
     let active = true
     const check = async () => {
@@ -50,6 +55,10 @@ function NativeUpdatePrompt() {
 
   const install = async () => {
     if (!update || busy) return
+    if (new URLSearchParams(window.location.search).get('previewUpdate') === '1') {
+      setMessage('Ini hanya pratinjau UI. Instalasi APK tidak dijalankan dari browser.')
+      return
+    }
     setBusy(true)
     setMessage('')
     try {
@@ -67,7 +76,8 @@ function NativeUpdatePrompt() {
     }
   }
 
-  if (!isNativeRwbz || !update) return null
+  const previewMode = new URLSearchParams(window.location.search).get('previewUpdate') === '1'
+  if ((!isNativeRwbz && !previewMode) || !update) return null
   return (
     <div className="native-update-layer" onTouchStart={(event) => setTouchY(event.touches[0].clientY)} onTouchEnd={(event) => {
       if (event.changedTouches[0].clientY - touchY > 65) setUpdate(null)
@@ -357,7 +367,7 @@ export default function App() {
 
   if (page === 'login' && !user) {
     return (
-      <main className="auth-page page-transition">
+      <main className="auth-page page-transition">\n        <NativeUpdatePrompt />
         <div className="ambient ambient-one" />
         <div className="ambient ambient-two" />
         <button className="auth-back" onClick={closeLogin} aria-label="Back to landing">
@@ -387,7 +397,7 @@ export default function App() {
 
   if (user) {
     return (
-      <main className="dashboard-page page-transition">
+      <main className="dashboard-page page-transition">\n        <NativeUpdatePrompt />
         <div className="ambient ambient-one" /><div className="ambient ambient-two" />
         {Header()}
         <section className="dashboard-content page-width" style={dashboardContentMinHeight ? { minHeight: `${dashboardContentMinHeight}px` } : undefined}>
@@ -413,7 +423,7 @@ export default function App() {
   }
 
   return (
-    <main className="landing page-transition">
+    <main className="landing page-transition">\n      <NativeUpdatePrompt />
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
       {Header()}
