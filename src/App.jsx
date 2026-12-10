@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Orbit, Globe2, ShieldCheck, Zap, ArrowUpRight, Code2, LogIn, LogOut, LoaderCircle, UserRound, Check } from 'lucide-react'
+import { Orbit, Globe2, ShieldCheck, Zap, ArrowUpRight, Code2, LogIn, LogOut, LoaderCircle, UserRound, Check, House, Power, Info } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 const features = [
@@ -15,6 +15,8 @@ export default function App() {
   const [user, setUser] = useState(null)
   const [authLoading, setAuthLoading] = useState(false)
   const [authError, setAuthError] = useState('')
+  const [dashboardTab, setDashboardTab] = useState('home')
+  const [infoOpen, setInfoOpen] = useState(false)
 
   useEffect(() => {
     if (!supabase) return undefined
@@ -229,9 +231,12 @@ export default function App() {
           <span>RW<span className="brand-muted">BZ</span></span>
         </a>
         {user ? (
-          <button className="nav-login" onClick={signOut} disabled={authLoading}>
-            {authLoading ? <LoaderCircle className="spin" size={14}/> : <LogOut size={14}/>} Sign out
-          </button>
+          <div className="dashboard-header-actions">
+            <button className="header-icon-button" onClick={() => setInfoOpen(true)} aria-label="Information" title="Information"><Info size={17}/></button>
+            <button className="header-icon-button logout-icon-button" onClick={signOut} disabled={authLoading} aria-label="Logout" title="Logout">
+              {authLoading ? <LoaderCircle className="spin" size={16}/> : <LogOut size={16}/>}
+            </button>
+          </div>
         ) : (
           <button className="nav-login" onClick={openLogin}>Login <ArrowUpRight size={14}/></button>
         )}
@@ -272,33 +277,26 @@ export default function App() {
   if (user) {
     return (
       <main className="dashboard-page page-transition">
-        <div className="ambient ambient-one" />
-        <div className="ambient ambient-two" />
+        <div className="ambient ambient-one" /><div className="ambient ambient-two" />
         <Header />
         <section className="dashboard-content page-width">
-          <div className="dashboard-eyebrow"><span className="dashboard-pulse"/> RWBZ / PERSONAL SPACE</div>
-          <div className="dashboard-welcome">
-            <div>
-              <p className="section-index">ACCOUNT OVERVIEW</p>
-              <h1>Welcome back<span>.</span></h1>
-              <p className="dashboard-subtitle">Your RWBZ space is ready.</p>
-            </div>
-            <div className="dashboard-orbit"><div className="planet-ring"/><div className="planet-core"><Orbit size={38}/></div></div>
-          </div>
-          <article className="account-panel">
-            <div className="account-panel-top"><span className="account-avatar"><UserRound size={21}/></span><span className="account-status"><Check size={13}/> SIGNED IN</span></div>
-            <p className="section-index">GOOGLE ACCOUNT</p>
-            <h2>{user.user_metadata?.full_name || user.user_metadata?.name || 'RWBZ Member'}</h2>
-            <p className="account-email">{user.email}</p>
-          </article>
-          <div className="dashboard-section-label"><span>01 / YOUR SPACE</span><span>RWBZ</span></div>
-          <div className="dashboard-feature-grid">
-            <article><Globe2 size={20}/><h3>Global locations</h3><p>Server location controls will live here.</p></article>
-            <article><Zap size={20}/><h3>Quick access</h3><p>Your account area is ready to be configured.</p></article>
-            <article><ShieldCheck size={20}/><h3>Account</h3><p>Your Google sign-in is connected.</p></article>
-          </div>
-          <p className="dashboard-disclaimer">Network connection features are not active yet.</p>
+          {dashboardTab === 'home' && <>
+            <div className="dashboard-eyebrow"><span className="dashboard-pulse"/> RWBZ / PERSONAL SPACE</div>
+            <div className="dashboard-welcome"><div><p className="section-index">ACCOUNT OVERVIEW</p><h1>Welcome back<span>.</span></h1><p className="dashboard-subtitle">Your RWBZ space is ready.</p></div><div className="dashboard-orbit"><div className="planet-ring"/><div className="planet-core"><Orbit size={38}/></div></div></div>
+            <article className="account-panel"><div className="account-panel-top"><span className="account-avatar"><UserRound size={21}/></span><span className="account-status"><Check size={13}/> SIGNED IN</span></div><p className="section-index">GOOGLE ACCOUNT</p><h2>{user.user_metadata?.full_name || user.user_metadata?.name || 'RWBZ Member'}</h2><p className="account-email">{user.email}</p></article>
+            <div className="dashboard-section-label"><span>01 / YOUR SPACE</span><span>RWBZ</span></div>
+            <div className="dashboard-feature-grid"><article><Globe2 size={20}/><h3>Global locations</h3><p>Server location controls will live here.</p></article><article><Zap size={20}/><h3>Quick access</h3><p>Your account area is ready to be configured.</p></article><article><ShieldCheck size={20}/><h3>Account</h3><p>Your Google sign-in is connected.</p></article></div>
+            <p className="dashboard-disclaimer">Network connection features are not active yet.</p>
+          </>}
+          {dashboardTab === 'activate' && <section className="dashboard-placeholder-view"><div className="dashboard-eyebrow"><span className="dashboard-pulse"/> RWBZ / CONNECTION</div><div className="activate-visual"><div className="activate-ring"><Power size={34}/></div></div><p className="section-index">02 / ACTIVATE</p><h1>Ready when<br/><span>the network is.</span></h1><p className="dashboard-subtitle">Activation controls are being prepared. Real VPN connection is not available yet, so this page will not claim to connect your device.</p><div className="activation-status"><span/> CONNECTION SERVICE NOT ACTIVE</div></section>}
+          {dashboardTab === 'profile' && <section className="dashboard-profile-view"><div className="dashboard-eyebrow"><span className="dashboard-pulse"/> RWBZ / PROFILE</div><div className="profile-heading"><span className="account-avatar"><UserRound size={25}/></span><div><p className="section-index">03 / YOUR PROFILE</p><h1>Your account<span>.</span></h1></div></div><article className="account-panel profile-account-panel"><div className="account-panel-top"><span className="account-status"><Check size={13}/> GOOGLE CONNECTED</span></div><p className="section-index">DISPLAY NAME</p><h2>{user.user_metadata?.full_name || user.user_metadata?.name || 'RWBZ Member'}</h2><p className="section-index profile-email-label">EMAIL ADDRESS</p><p className="account-email">{user.email}</p></article><button className="profile-signout" onClick={signOut} disabled={authLoading}>{authLoading ? <LoaderCircle className="spin" size={16}/> : <LogOut size={16}/>} Sign out</button></section>}
         </section>
+        <nav className="dashboard-bubble-nav" aria-label="Dashboard navigation">
+          <button className={dashboardTab === 'home' ? 'dashboard-nav-item active' : 'dashboard-nav-item'} onClick={() => setDashboardTab('home')} aria-label="Home"><House size={19}/><span>Home</span></button>
+          <button className={dashboardTab === 'activate' ? 'dashboard-nav-item dashboard-nav-activate active' : 'dashboard-nav-item dashboard-nav-activate'} onClick={() => setDashboardTab('activate')} aria-label="Activate"><span className="activate-nav-icon"><Power size={21}/></span><span>Activate</span></button>
+          <button className={dashboardTab === 'profile' ? 'dashboard-nav-item active' : 'dashboard-nav-item'} onClick={() => setDashboardTab('profile')} aria-label="Profile"><UserRound size={19}/><span>Profile</span></button>
+        </nav>
+        {infoOpen && <div className="info-overlay" onClick={() => setInfoOpen(false)}><section className="info-dialog" role="dialog" aria-modal="true" aria-labelledby="info-title" onClick={(event) => event.stopPropagation()}><button className="info-close" onClick={() => setInfoOpen(false)} aria-label="Close information">×</button><span className="info-dialog-icon"><Info size={21}/></span><p className="section-index">RWBZ / INFORMATION</p><h2 id="info-title">A little about RWBZ.</h2><p>RWBZ is a space for managing your account and, in the future, accessing public and global server locations.</p><div className="info-note"><ShieldCheck size={16}/><span>Connection and VPN services are not active yet. This dashboard currently provides account access only.</span></div><span className="info-credit">DEVELOPED BY ZELLOO</span></section></div>}
         <footer className="site-footer page-width"><a className="footer-brand" href="#home"><span className="brand-orbit"><Orbit size={15}/></span> RWBZ</a><span>Developed by ZELLOO</span><span>PERSONAL SPACE</span></footer>
       </main>
     )
