@@ -519,3 +519,23 @@ input, textarea, select, [contenteditable="true"], .allow-copy, .copyable {
  .dashboard-nav-item{height:44px}
  .dashboard-content{padding-bottom:100px}
 }
+
+
+/* Native Android update sheet */
+.native-update-layer{position:fixed;z-index:100;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0 12px max(12px,env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent 35%,rgba(2,6,12,.52));animation:rwbz-update-fade .25s ease both;touch-action:pan-y}
+.native-update-sheet{width:min(520px,100%);padding:10px 22px 22px;border:1px solid rgba(190,220,247,.2);border-bottom:0;border-radius:25px 25px 18px 18px;background:linear-gradient(160deg,#1b3047,#0c1725 76%);box-shadow:0 -18px 70px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.08) inset;animation:rwbz-update-rise .42s cubic-bezier(.16,1,.3,1) both}
+.update-sheet-handle{width:100%;height:18px;display:grid;place-items:center;border:0;background:transparent;cursor:pointer}
+.update-sheet-handle span{width:38px;height:4px;border-radius:9px;background:rgba(218,235,250,.35)}
+.update-sheet-top{display:flex;align-items:center;gap:10px;margin:10px 0 17px}
+.update-saturn-mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(139,200,247,.3);border-radius:12px;background:rgba(139,200,247,.1);color:#b7e0ff}
+.update-available{color:#9bcdf4;font-size:8px;font-weight:700;letter-spacing:1.7px}
+.update-dismiss{margin-left:auto;width:30px;height:30px;border:1px solid rgba(255,255,255,.12);border-radius:50%;background:rgba(255,255,255,.05);color:#aebed0;font-size:21px;line-height:1;cursor:pointer}
+.native-update-sheet h2{margin:0;font:600 23px/1.25 'Space Grotesk';letter-spacing:-.6px;color:#f2f7fc}
+.native-update-sheet>p{margin:10px 0 18px;color:#9aacc0;font-size:11px;line-height:1.75}
+.native-update-sheet .update-help{padding:10px 12px;border:1px solid rgba(139,200,247,.2);border-radius:10px;background:rgba(139,200,247,.07);color:#b7d8f1}
+.update-install-button{width:100%;min-height:49px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #d9edff;border-radius:11px;background:#d9edff;color:#0b1724;font-size:12px;font-weight:700;cursor:pointer}
+.update-install-button:disabled{opacity:.7;cursor:wait}
+.update-version-note{display:block;margin-top:15px;text-align:center;color:#71869c;font-size:7px;letter-spacing:1.8px}
+@keyframes rwbz-update-rise{from{transform:translateY(100%);opacity:.7}to{transform:translateY(0);opacity:1}}
+@keyframes rwbz-update-fade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.native-update-layer,.native-update-sheet{animation:none}}
