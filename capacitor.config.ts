@@ -9,6 +9,16 @@ const config: CapacitorConfig = {
     backgroundColor: '#080c13',
     allowMixedContent: false,
   },
+  plugins: {
+    SocialLogin: {
+      providers: {
+        google: true,
+        facebook: false,
+        apple: false,
+        twitter: false,
+      },
+    },
+  },
 }
 
 export default config
