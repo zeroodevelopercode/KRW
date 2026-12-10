@@ -91,7 +91,7 @@ export default function App() {
     setAuthError('')
     window.history.pushState({ page: 'login' }, '', window.location.pathname + '?page=login')
     setPage('login')
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    window.scrollTo({ top: 0, behavior: 'auto' })
   }
 
   const closeLogin = () => {
