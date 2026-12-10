@@ -241,7 +241,7 @@ export default function App() {
 
   if (page === 'login' && !user) {
     return (
-      <main className="auth-page">
+      <main className="auth-page page-transition">
         <div className="ambient ambient-one" />
         <div className="ambient ambient-two" />
         <button className="auth-back" onClick={closeLogin} aria-label="Back to landing">
@@ -271,7 +271,7 @@ export default function App() {
 
   if (user) {
     return (
-      <main className="dashboard-page">
+      <main className="dashboard-page page-transition">
         <div className="ambient ambient-one" />
         <div className="ambient ambient-two" />
         <Header />
@@ -305,7 +305,7 @@ export default function App() {
   }
 
   return (
-    <main className="landing">
+    <main className="landing page-transition">
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
       <Header />
