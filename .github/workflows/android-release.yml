@@ -1,0 +1,95 @@
+name: RWBZ Android Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rwbz-android-release
+  cancel-in-progress: false
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Verify signing secrets
+        env:
+          KEYSTORE: ${{ secrets.RWBZ_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RWBZ_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RWBZ_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RWBZ_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE" || (echo "Missing RWBZ_KEYSTORE_BASE64 secret" && exit 1)
+          test -n "$STORE_PASSWORD" || (echo "Missing RWBZ_KEYSTORE_PASSWORD secret" && exit 1)
+          test -n "$KEY_ALIAS" || (echo "Missing RWBZ_KEY_ALIAS secret" && exit 1)
+          test -n "$KEY_PASSWORD" || (echo "Missing RWBZ_KEY_PASSWORD secret" && exit 1)
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Build web bundle for Android
+        env:
+          APP_TARGET: android
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: npm run build
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Prepare updater, icon and version metadata
+        env:
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          export ANDROID_VERSION_NAME="$VERSION"
+          node -e "const fs=require('fs');const m={version:process.env.ANDROID_VERSION_NAME,versionCode:Number(process.env.ANDROID_VERSION_CODE),apkUrl:'https://github.com/zeroodevelopercode/KRW/releases/latest/download/RWBZ.apk'};fs.writeFileSync('public/version.json',JSON.stringify(m,null,2)+'\n')"
+          npm run android:prepare
+          npm run android:icons
+
+      - name: Configure release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RWBZ_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RWBZ_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RWBZ_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RWBZ_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/rwbz-release.jks"
+          echo "RWBZ_KEYSTORE_PATH=$RUNNER_TEMP/rwbz-release.jks" >> "$GITHUB_ENV"
+          echo "RWBZ_KEYSTORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "RWBZ_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "RWBZ_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Build signed APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Publish APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: RWBZ ${{ github.ref_name }}
+          files: android/app/build/outputs/apk/release/app-release.apk
+          fail_on_unmatched_files: true
+          make_latest: true
