@@ -312,7 +312,6 @@ export default function App() {
           <button className={dashboardTab === 'profile' ? 'dashboard-nav-item active' : 'dashboard-nav-item'} onClick={() => setDashboardTab('profile')} aria-label="Profile" title="Profile"><UserRound size={19}/></button>
         </nav>
         {infoOpen && <div className="info-overlay" onClick={() => setInfoOpen(false)}><section className="info-dialog" role="dialog" aria-modal="true" aria-labelledby="info-title" onClick={(event) => event.stopPropagation()}><button className="info-close" onClick={() => setInfoOpen(false)} aria-label="Close information">×</button><span className="info-dialog-icon"><Info size={21}/></span><p className="section-index">RWBZ / INFORMATION</p><h2 id="info-title">A little about RWBZ.</h2><p>RWBZ is a space for managing your account and, in the future, accessing public and global server locations.</p><div className="info-note"><ShieldCheck size={16}/><span>Connection and VPN services are not active yet. This dashboard currently provides account access only.</span></div><span className="info-credit">DEVELOPED BY ZELLOO</span></section></div>}
-        <footer className="site-footer page-width"><a className="footer-brand" href="#home"><span className="brand-orbit"><Orbit size={15}/></span> RWBZ</a><span>Developed by ZELLOO</span><span>PERSONAL SPACE</span></footer>
       </main>
     )
   }
@@ -382,7 +381,6 @@ export default function App() {
           <button className="login-wide" onClick={openLogin}><span><LogIn size={18}/> Login Here</span><ArrowUpRight size={20}/></button>
         </div>
       </section>
-      <footer className="site-footer page-width"><a className="footer-brand" href="#home"><span className="brand-orbit"><Orbit size={15}/></span> RWBZ</a><span>Developed by ZELLOO</span><a href="#home">BACK TO TOP ↑</a></footer>
     </main>
   )
 }
