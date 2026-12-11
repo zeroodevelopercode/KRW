@@ -17,6 +17,7 @@ const cleanUrl = () => window.history.replaceState({}, '', window.location.pathn
 function NativeUpdatePrompt() {
   const [update, setUpdate] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [downloadProgress, setDownloadProgress] = useState(null)
   const [message, setMessage] = useState('')
   const [touchY, setTouchY] = useState(0)
 
@@ -61,18 +62,27 @@ function NativeUpdatePrompt() {
       return
     }
     setBusy(true)
+    setDownloadProgress({ phase: 'download', percent: 0, received: 0, total: 0 })
     setMessage('')
     try {
       const permission = await RwbzUpdater.checkInstallPermission()
       if (!permission.allowed) {
         await RwbzUpdater.openInstallSettings()
         setMessage('Izinkan RWBZ memasang aplikasi dari sumber ini, lalu kembali dan tekan Update here.')
+        setDownloadProgress(null)
         setBusy(false)
         return
       }
-      await RwbzUpdater.downloadAndInstall({ url: update.apkUrl })
+      const progressListener = await RwbzUpdater.addListener('downloadProgress', (progress) => setDownloadProgress(progress))
+      try {
+        await RwbzUpdater.downloadAndInstall({ url: update.apkUrl })
+      } finally {
+        await progressListener.remove()
+      }
+      setDownloadProgress({ phase: 'install', percent: 100, received: 0, total: 0 })
     } catch (error) {
       setMessage(error?.message || 'Update belum bisa dimulai. Coba lagi nanti.')
+      setDownloadProgress(null)
       setBusy(false)
     }
   }
@@ -81,15 +91,31 @@ function NativeUpdatePrompt() {
   if ((!isNativeRwbz && !previewMode) || !update) return null
   return (
     <div className="native-update-layer" onTouchStart={(event) => setTouchY(event.touches[0].clientY)} onTouchEnd={(event) => {
-      if (event.changedTouches[0].clientY - touchY > 65) setUpdate(null)
+      if (!busy && event.changedTouches[0].clientY - touchY > 65) setUpdate(null)
     }}>
       <section className="native-update-sheet" role="dialog" aria-modal="false" aria-label="RWBZ update available">
-        <button className="update-sheet-handle" onClick={() => setUpdate(null)} aria-label="Hide update notice"><span/></button>
-        <div className="update-sheet-top"><span className="update-saturn-mark"><Orbit size={20}/></span><span className="update-available">UPDATE AVAILABLE</span><button className="update-dismiss" onClick={() => setUpdate(null)} aria-label="Dismiss update">×</button></div>
+        <button className="update-sheet-handle" onClick={() => !busy && setUpdate(null)} aria-label="Hide update notice" disabled={busy}><span/></button>
+        <div className="update-sheet-top"><span className="update-saturn-mark"><Orbit size={20}/></span><span className="update-available">UPDATE AVAILABLE</span><button className="update-dismiss" onClick={() => !busy && setUpdate(null)} aria-label="Dismiss update" disabled={busy}>×</button></div>
         <h2>Update v{update.version} telah tersedia</h2>
         <p>Versi terbaru RWBZ sudah siap. Click update here untuk update sekarang.</p>
         {message && <p className="update-help" role="status">{message}</p>}
-        <button className="update-install-button" onClick={install} disabled={busy}>{busy ? <><LoaderCircle className="spin" size={17}/> Preparing update...</> : <>Update here <ArrowUpRight size={17}/></>}</button>
+        <button
+          className={busy ? 'update-install-button is-downloading' : 'update-install-button'}
+          onClick={install}
+          disabled={busy}
+          style={busy && downloadProgress?.phase === 'download' && downloadProgress.percent >= 0
+            ? { background: `linear-gradient(90deg, #a9c9e4 ${downloadProgress.percent}%, #d9edff ${downloadProgress.percent}%)` }
+            : undefined}
+          aria-live="polite"
+        >
+          {busy
+            ? downloadProgress?.phase === 'install'
+              ? <><LoaderCircle className="spin" size={17}/> Opening installer...</>
+              : downloadProgress?.percent >= 0
+                ? <><LoaderCircle className="spin" size={17}/> Downloading update · {downloadProgress.percent}%</>
+                : <><LoaderCircle className="spin" size={17}/> Downloading update...</>
+            : <>Update here <ArrowUpRight size={17}/></>}
+        </button>
         <span className="update-version-note">RWBZ • ANDROID UPDATE</span>
       </section>
     </div>
