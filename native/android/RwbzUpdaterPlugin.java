@@ -62,10 +62,35 @@ public class RwbzUpdaterPlugin extends Plugin {
         try (InputStream input = connection.getInputStream(); FileOutputStream output = new FileOutputStream(apk)) {
           byte[] buffer = new byte[16384];
           int count;
-          while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+          long received = 0;
+          long total = connection.getContentLengthLong();
+          long lastUpdate = 0;
+          int lastPercent = -1;
+          while ((count = input.read(buffer)) != -1) {
+            output.write(buffer, 0, count);
+            received += count;
+            int percent = total > 0 ? (int) Math.min(100, (received * 100) / total) : -1;
+            long now = System.currentTimeMillis();
+            if (percent != lastPercent || now - lastUpdate >= 250) {
+              JSObject progress = new JSObject();
+              progress.put("phase", "download");
+              progress.put("received", received);
+              progress.put("total", total);
+              progress.put("percent", percent);
+              getActivity().runOnUiThread(() -> notifyListeners("downloadProgress", progress));
+              lastPercent = percent;
+              lastUpdate = now;
+            }
+          }
           output.flush();
         }
         if (!apk.exists() || apk.length() < 100 * 1024) throw new Exception("Downloaded APK is incomplete.");
+        JSObject completed = new JSObject();
+        completed.put("phase", "install");
+        completed.put("received", apk.length());
+        completed.put("total", apk.length());
+        completed.put("percent", 100);
+        getActivity().runOnUiThread(() -> notifyListeners("downloadProgress", completed));
         Uri apkUri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", apk);
         Intent install = new Intent(Intent.ACTION_VIEW);
         install.setDataAndType(apkUri, "application/vnd.android.package-archive");
