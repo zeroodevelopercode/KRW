@@ -534,7 +534,7 @@ input, textarea, select, [contenteditable="true"], .allow-copy, .copyable {
 .native-update-sheet>p{margin:10px 0 18px;color:#9aacc0;font-size:11px;line-height:1.75}
 .native-update-sheet .update-help{padding:10px 12px;border:1px solid rgba(139,200,247,.2);border-radius:10px;background:rgba(139,200,247,.07);color:#b7d8f1}
 .update-install-button{width:100%;min-height:49px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #d9edff;border-radius:11px;background:#d9edff;color:#0b1724;font-size:12px;font-weight:700;cursor:pointer}
-.update-install-button:disabled{opacity:.7;cursor:wait}
+.update-install-button:disabled{opacity:1;cursor:wait}.update-install-button.is-downloading{background-size:100% 100%;transition:background .18s linear}
 .update-version-note{display:block;margin-top:15px;text-align:center;color:#71869c;font-size:7px;letter-spacing:1.8px}
 @keyframes rwbz-update-rise{from{transform:translateY(100%);opacity:.7}to{transform:translateY(0);opacity:1}}
 @keyframes rwbz-update-fade{from{opacity:0}to{opacity:1}}
